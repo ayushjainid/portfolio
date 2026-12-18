@@ -60,25 +60,22 @@ const Hero = () => {
 
   const one = <h1>Hi, my name is</h1>;
   const two = <h2 className="big-heading">Ayush Jain.</h2>;
-  const three = <h3 className="big-heading">I design, develop and deploy.</h3>;
+  const three = <h3 className="big-heading">I take products from problem to production.</h3>;
   const four = (
     <>
       <p>
-        I’m a software developer dedicated to building fast and scalable software solutions with diverse experience 
-        working in big tech firms over last few years. Currently, I’m pursuing masters in Computer Science at{' '}
-        <a href="https://cs.nyu.edu/home/index.html" target="_blank" rel="noreferrer">
-        NYU Courant 
+        I’m a senior engineer with 6+ years across GenAI, backend and data engineering, specializing
+        in LLM apps with evals, event-driven APIs and big data processing. Currently, I’m a Senior
+        Software Engineer at{' '}
+        <a href="https://careers.walmart.com/technology" target="_blank" rel="noreferrer">
+          Walmart Global Tech
         </a>
-        , and looking for Full Time Software Engineer opportunities from May 2023. 
+        , leading the engineering of an AI-powered insights product used by 500+ people.
       </p>
     </>
   );
   const five = (
-    <a
-      className="resume-link"
-      href="/resume.pdf"
-      target="_blank"
-      rel="noreferrer">
+    <a className="resume-link" href="/resume.pdf" target="_blank" rel="noreferrer">
       Here’s my resume!
     </a>
   );
