@@ -125,7 +125,14 @@ const About = () => {
     sr.reveal(revealContainer.current, srConfig());
   }, []);
 
-  const skills = ['C++/C', 'Python', 'SQL', 'DevOps Tools', 'Big Data', 'Machine Learning'];
+  const skills = [
+    'Python',
+    'LLM apps, RAG & evals',
+    'Agents & MCP',
+    'FastAPI & React',
+    'BigQuery, ClickHouse & Airflow',
+    'Spark / PySpark',
+  ];
 
   return (
     <StyledAboutSection id="about" ref={revealContainer}>
@@ -135,22 +142,25 @@ const About = () => {
         <StyledText>
           <div>
             <p>
-              Hello! My name is Ayush. I love building software solutions to solve everyday problems.
-              I also enjoy keeping up with new technologies while building deeper Computer Science fundamentals.
-              
-              My interests broadly lies in software engineering and machine learning. The fascination which 
-              steered me into computer science from building live object detection models in 2017 continues 
-              to inspire me to harness the true potential of computer science for a better tomorrow.
+              Hello! My name is Ayush. I love building software solutions to solve everyday
+              problems. I also enjoy keeping up with new technologies while building deeper Computer
+              Science fundamentals. My interests broadly lies in software engineering and machine
+              learning. The fascination which steered me into computer science from building live
+              object detection models in 2017 continues to inspire me to harness the true potential
+              of computer science for a better tomorrow.
             </p>
 
             <p>
-              Fast-forward to today, I am a Computer Science graduate student at New York University -
-              Courant Institute. I've had the privilege of working as a software developer at {' '}
-              <a href="https://careers.walmart.com/technology">Walmart Global Tech</a>, a Fortune 1
-              company and {' '} <a href="https://amadeus.com/en">Amadeus Labs</a>, a top 10 
-              leading global travel technology company. My main focus these days is to learn building 
-              fast and scalable software solutions with tangile impact leveraging full-stack software
-              development, machine learning and blockchain tech.
+              Fast-forward to today, I’m a Senior Software Engineer at{' '}
+              <a href="https://careers.walmart.com/technology">Walmart Global Tech</a>, where I'm
+              the lead engineer on ICG (Insights Collateral Generator), a GenAI product that grew
+              from 0 to 500+ users and 2,000+ decks in under a year. I lead a ~10-person team of
+              engineers, PMs and Sales/Marketing stakeholders. Before that I earned my M.S. in
+              Computer Science from <a href="https://cs.nyu.edu/home/index.html">NYU Courant</a> and
+              built airline ticketing backends in C++ at{' '}
+              <a href="https://amadeus.com/en">Amadeus Labs</a>. Outside work I build{' '}
+              <a href="https://github.com/ayushjainid/lares">Lares</a>, a privacy-first personal AI
+              agent that runs on a local LLM.
             </p>
 
             <p>Here are a few technologies I’ve been working with recently:</p>

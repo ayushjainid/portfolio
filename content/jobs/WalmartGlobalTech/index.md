@@ -1,11 +1,11 @@
 ---
 date: '2022-05-31'
 title: 'Software Engineer Intern'
-company: 'Walmart Global Tech'
-location: 'Walmart HQ, Arkansas, US'
-range: 'May 2022 - August 2022'
-url: 'https://walmartconnect.com/'
+company: 'Walmart (Intern)'
+location: 'USA'
+range: 'May 2022 - Aug 2022'
+url: 'https://careers.walmart.com/technology'
 ---
-- Improved Spark job runtime in Google Cloud Dataproc clusters by ~20% by using clustering in BigQuery dataset
-- Designed architecture for California Privacy Rights Act (CPRA) compliance in Advertising Data Team accepting user requests to delete user data from Hive, Google Cloud Storage and BigQuery warehouses using PySpark
-- Empowered 120M Walmart monthly online & in-store users by improving user data ownership & transparency 
+
+- Designed PySpark CPRA deletion for 120M+ users across Hive, GCS and BigQuery
+- Cut Spark runtime ~20% on Google Cloud Dataproc by clustering BigQuery datasets
