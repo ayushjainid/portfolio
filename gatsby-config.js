@@ -3,6 +3,7 @@ const config = require('./src/config');
 module.exports = {
   siteMetadata: {
     title: 'Ayush Jain',
+    homeTitle: 'Ayush Jain | Senior Software Engineer: GenAI, Backend & Data',
     description:
       'Senior software engineer with 6+ years across GenAI, backend and data engineering, specializing in LLM apps with evals, event-driven APIs and big data processing. Currently a Senior Software Engineer at Walmart Global Tech.',
     siteUrl: 'https://ayushjain.dev', // No trailing slash allowed!
@@ -29,7 +30,6 @@ module.exports = {
         icon: 'src/images/logo.png',
       },
     },
-    `gatsby-plugin-offline`,
     {
       resolve: `gatsby-source-filesystem`,
       options: {

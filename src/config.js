@@ -37,6 +37,10 @@ module.exports = {
       name: 'Contact',
       url: '/#contact',
     },
+    {
+      name: 'Writing',
+      url: '/pensieve',
+    },
   ],
 
   navHeight: 100,
