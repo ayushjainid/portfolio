@@ -75,7 +75,7 @@ const Hero = () => {
     </>
   );
   const five = (
-    <a className="resume-link" href="/Ayush-Jain-Resume.pdf" target="_blank" rel="noreferrer">
+    <a className="resume-link" href="/resume.pdf" target="_blank" rel="noreferrer">
       Here’s my resume!
     </a>
   );
