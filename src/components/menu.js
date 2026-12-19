@@ -272,7 +272,7 @@ const Menu = () => {
             )}
 
             <a
-              href="/Ayush-Jain-Resume.pdf"
+              href="/resume.pdf"
               className="resume-link"
               target="_blank"
               rel="noopener noreferrer">
