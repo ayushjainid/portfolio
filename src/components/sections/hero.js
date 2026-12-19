@@ -10,13 +10,9 @@ const StyledHeroSection = styled.section`
   flex-direction: column;
   align-items: flex-start;
   min-height: 100vh;
-  padding: 0;
-
-  /* Keep the intro clear of the fixed nav bar where the screen is short
+  /* Keep the intro clear of the fixed nav bar when the screen is short
      enough for the centred text to reach the top */
-  @media (max-width: 768px) {
-    padding-top: var(--nav-height);
-  }
+  padding: var(--nav-height) 0 0;
 
   @media (max-width: 480px) and (min-height: 700px) {
     padding-bottom: 10vh;
@@ -66,7 +62,9 @@ const Hero = () => {
 
   const one = <h1>Hi, my name is</h1>;
   const two = <h2 className="big-heading">Ayush Jain.</h2>;
-  const three = <h3 className="big-heading">I take products from problem to production.</h3>;
+  const three = (
+    <h3 className="big-heading">Building scalable LLM apps that hold up in production.</h3>
+  );
   const four = (
     <>
       <p>
