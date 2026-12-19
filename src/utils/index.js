@@ -22,3 +22,22 @@ export const KEY_CODES = {
   SPACE_IE11: 'Spacebar',
   ENTER: 'Enter',
 };
+
+// Gatsby's router overshoots when jumping to an in-page section, so when the
+// target is on the current page, scroll to it directly instead.
+export const scrollToHash = (e, url) => {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  const [path, hash] = url.split('#');
+  if (!hash || (path || '/') !== window.location.pathname) {
+    return;
+  }
+  const el = document.getElementById(hash);
+  if (!el) {
+    return;
+  }
+  e.preventDefault();
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  window.history.pushState(null, '', `#${hash}`);
+};
