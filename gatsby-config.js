@@ -150,9 +150,13 @@ module.exports = {
       },
     },
     {
-      resolve: `gatsby-plugin-google-analytics`,
+      resolve: `gatsby-plugin-google-gtag`,
       options: {
-        trackingId: 'UA-236930520-1',
+        // Google Analytics 4 measurement ID
+        trackingIds: ['G-B42MB85X99'],
+        pluginConfig: {
+          head: true,
+        },
       },
     },
   ],
