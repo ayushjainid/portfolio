@@ -12,6 +12,12 @@ const StyledHeroSection = styled.section`
   min-height: 100vh;
   padding: 0;
 
+  /* Keep the intro clear of the fixed nav bar where the screen is short
+     enough for the centred text to reach the top */
+  @media (max-width: 768px) {
+    padding-top: var(--nav-height);
+  }
+
   @media (max-width: 480px) and (min-height: 700px) {
     padding-bottom: 10vh;
   }
