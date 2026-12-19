@@ -153,7 +153,7 @@ module.exports = {
       resolve: `gatsby-plugin-google-gtag`,
       options: {
         // Google Analytics 4 measurement ID
-        trackingIds: ['G-XXXXXXXXXX'],
+        trackingIds: ['G-B42MB85X99'],
         pluginConfig: {
           head: true,
         },
