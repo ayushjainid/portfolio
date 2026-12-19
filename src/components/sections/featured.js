@@ -402,7 +402,7 @@ const Featured = () => {
                 </div>
 
                 <div className="project-image">
-                  <a href={external ? external : github ? github : '#'}>
+                  <a href={external ? external : github ? github : '#'} aria-label={title}>
                     <GatsbyImage image={image} alt={title} className="img" />
                   </a>
                 </div>

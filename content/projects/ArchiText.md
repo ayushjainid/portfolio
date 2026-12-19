@@ -1,6 +1,7 @@
 ---
 date: '2023-10-01'
 title: 'ArchiText'
+company: 'Walmart'
 github: ''
 external: ''
 tech:

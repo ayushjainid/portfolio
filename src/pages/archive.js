@@ -118,10 +118,8 @@ const StyledTableContainer = styled.div`
           a {
             ${({ theme }) => theme.mixins.flexCenter};
             flex-shrink: 0;
-          }
-
-          a + a {
-            margin-left: 10px;
+            padding: 10px;
+            margin: -10px 0;
           }
         }
       }
