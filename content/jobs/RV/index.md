@@ -2,6 +2,7 @@
 date: '2018-02-01'
 title: 'Student Placement Coordinator'
 company: 'RV College of Engineering'
+tab: 'RVCE'
 location: 'Bengaluru, India'
 range: 'May 2018 - May 2019'
 url: 'https://www.rvce.edu.in/'

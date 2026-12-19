@@ -86,8 +86,9 @@ const StyledTabButton = styled.button`
   }
   @media (max-width: 600px) {
     ${({ theme }) => theme.mixins.flexCenter};
-    min-width: 120px;
-    padding: 0 15px;
+    width: var(--tab-width);
+    min-width: var(--tab-width);
+    padding: 0 10px;
     border-left: 0;
     border-bottom: 2px solid var(--lightest-navy);
     text-align: center;
@@ -176,6 +177,7 @@ const Jobs = () => {
             frontmatter {
               title
               company
+              tab
               location
               range
               url
@@ -250,7 +252,7 @@ const Jobs = () => {
         <StyledTabList role="tablist" aria-label="Job tabs" onKeyDown={e => onKeyDown(e)}>
           {jobsData &&
             jobsData.map(({ node }, i) => {
-              const { company } = node.frontmatter;
+              const { company, tab } = node.frontmatter;
               return (
                 <StyledTabButton
                   key={i}
@@ -262,7 +264,7 @@ const Jobs = () => {
                   tabIndex={activeTabId === i ? '0' : '-1'}
                   aria-selected={activeTabId === i ? true : false}
                   aria-controls={`panel-${i}`}>
-                  <span>{company}</span>
+                  <span>{tab || company}</span>
                 </StyledTabButton>
               );
             })}

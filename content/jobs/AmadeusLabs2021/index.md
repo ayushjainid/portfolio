@@ -1,7 +1,8 @@
 ---
 date: '2019-07-17'
 title: 'Software Engineer'
-company: 'Amadeus Labs (FT)'
+company: 'Amadeus Labs'
+tab: 'Amadeus'
 location: 'Bengaluru, India'
 range: 'July 2019 - May 2021'
 url: 'https://amadeus.com/en/bengaluru-labs-india'

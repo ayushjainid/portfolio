@@ -1,7 +1,8 @@
 ---
 date: '2023-06-01'
 title: 'Software Engineer III'
-company: 'Walmart (SWE III)'
+company: 'Walmart Global Tech'
+tab: 'Walmart SWE III'
 location: 'USA'
 range: 'Jun 2023 - Oct 2025'
 url: 'https://careers.walmart.com/technology'

@@ -1,7 +1,8 @@
 ---
 date: '2025-10-01'
 title: 'Senior Software Engineer'
-company: 'Walmart (Senior)'
+company: 'Walmart Global Tech'
+tab: 'Walmart Senior'
 location: 'USA'
 range: 'Oct 2025 - Present'
 url: 'https://careers.walmart.com/technology'
