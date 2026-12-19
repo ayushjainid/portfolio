@@ -142,12 +142,11 @@ const About = () => {
         <StyledText>
           <div>
             <p>
-              Hello! My name is Ayush. I love building software solutions to solve everyday
-              problems. I also enjoy keeping up with new technologies while building deeper Computer
-              Science fundamentals. My interests broadly lies in software engineering and machine
-              learning. The fascination which steered me into computer science from building live
-              object detection models in 2017 continues to inspire me to harness the true potential
-              of computer science for a better tomorrow.
+              Hello! I'm Ayush, a software engineer who likes taking products from problem to
+              production. I got hooked on computer science building real-time object detection in
+              college, which became a paper at IEEE ICIRCA 2018 that has since been cited 360+
+              times. Since then I've built backend systems, big data pipelines and, most recently,
+              GenAI products with evals, working directly with business teams to ship them.
             </p>
 
             <p>

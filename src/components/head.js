@@ -15,6 +15,7 @@ const Head = ({ title, description, image }) => {
         site {
           siteMetadata {
             defaultTitle: title
+            homeTitle
             defaultDescription: description
             siteUrl
             defaultImage: image
@@ -27,6 +28,7 @@ const Head = ({ title, description, image }) => {
 
   const {
     defaultTitle,
+    homeTitle,
     defaultDescription,
     siteUrl,
     defaultImage,
@@ -34,7 +36,7 @@ const Head = ({ title, description, image }) => {
   } = site.siteMetadata;
 
   const seo = {
-    title: title || defaultTitle,
+    title: title || homeTitle || defaultTitle,
     description: description || defaultDescription,
     image: `${siteUrl}${image || defaultImage}`,
     url: `${siteUrl}${pathname}`,
