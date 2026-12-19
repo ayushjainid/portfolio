@@ -142,8 +142,8 @@ const About = () => {
         <StyledText>
           <div>
             <p>
-              Hello! I'm Ayush, a software engineer who likes taking products from problem to
-              production. I got hooked on computer science building real-time object detection in
+              Hello! I'm Ayush, a software engineer who enjoys turning hard problems into shipped
+              products. I got hooked on computer science building real-time object detection in
               college, which became a paper at IEEE ICIRCA 2018 that has since been cited 360+
               times. Since then I've built backend systems, big data pipelines and, most recently,
               GenAI products with evals, working directly with business teams to ship them.
