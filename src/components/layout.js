@@ -27,6 +27,27 @@ const Layout = ({ children, location }) => {
     }
   };
 
+  // Play the intro animation once per browser session; later visits to the
+  // home page (e.g. coming back from a post) show the content straight away.
+  useEffect(() => {
+    try {
+      if (isHome && window.sessionStorage.getItem('introPlayed')) {
+        setIsLoading(false);
+      }
+    } catch (e) {
+      // sessionStorage can be unavailable (private mode); just play the intro.
+    }
+  }, []);
+
+  const finishLoading = () => {
+    try {
+      window.sessionStorage.setItem('introPlayed', '1');
+    } catch (e) {
+      // ignore
+    }
+    setIsLoading(false);
+  };
+
   useEffect(() => {
     if (isLoading) {
       return;
@@ -59,7 +80,7 @@ const Layout = ({ children, location }) => {
           </a>
 
           {isLoading && isHome ? (
-            <Loader finishLoading={() => setIsLoading(false)} />
+            <Loader finishLoading={finishLoading} />
           ) : (
             <StyledContent>
               <Nav isHome={isHome} />
