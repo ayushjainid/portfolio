@@ -12,7 +12,9 @@ const StyledPostContainer = styled.main`
 const StyledPostHeader = styled.header`
   margin-bottom: 50px;
   .tag {
+    display: inline-block;
     margin-right: 10px;
+    padding: 8px 0;
   }
 `;
 const StyledPostContent = styled.div`
@@ -52,11 +54,22 @@ const StyledPostContent = styled.div`
 
 const PostTemplate = ({ data, location }) => {
   const { frontmatter, html } = data.markdownRemark;
-  const { title, date, tags } = frontmatter;
+  const { title, description, date, tags, slug } = frontmatter;
+  const { siteUrl } = data.site.siteMetadata;
 
   return (
     <Layout location={location}>
-      <Helmet title={title} />
+      <Helmet title={title}>
+        {description && <meta name="description" content={description} />}
+        <meta property="og:title" content={title} />
+        {description && <meta property="og:description" content={description} />}
+        <meta property="og:type" content="article" />
+        <meta property="og:url" content={`${siteUrl}${slug}/`} />
+        <meta property="article:published_time" content={date} />
+        <meta name="twitter:title" content={title} />
+        {description && <meta name="twitter:description" content={description} />}
+        <link rel="canonical" href={`${siteUrl}${slug}/`} />
+      </Helmet>
 
       <StyledPostContainer>
         <span className="breadcrumb">
@@ -100,6 +113,11 @@ PostTemplate.propTypes = {
 
 export const pageQuery = graphql`
   query ($slug: String!) {
+    site {
+      siteMetadata {
+        siteUrl
+      }
+    }
     markdownRemark(frontmatter: { slug: { eq: $slug } }) {
       html
       frontmatter {

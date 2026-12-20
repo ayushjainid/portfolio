@@ -18,6 +18,8 @@ const StyledTagsContainer = styled.main`
     margin-bottom: 50px;
 
     a {
+      display: inline-block;
+      padding: 8px 0;
       font-size: var(--fz-lg);
       font-weight: 400;
     }
@@ -38,7 +40,9 @@ const StyledTagsContainer = styled.main`
         font-size: var(--fz-sm);
 
         .tag {
+          display: inline-block;
           margin-right: 10px;
+          padding: 8px 0;
         }
       }
     }

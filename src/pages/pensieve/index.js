@@ -138,6 +138,11 @@ const StyledPost = styled.li`
       &:not(:last-of-type) {
         margin-right: 15px;
       }
+
+      a {
+        display: inline-block;
+        padding: 8px 0;
+      }
     }
   }
 `;

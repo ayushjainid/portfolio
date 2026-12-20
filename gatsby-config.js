@@ -6,7 +6,7 @@ module.exports = {
     homeTitle: 'Ayush Jain | Senior Software Engineer: GenAI, Backend & Data',
     description:
       'Senior software engineer with 6+ years across GenAI, backend and data engineering, specializing in LLM apps with evals, event-driven APIs and big data processing. Currently a Senior Software Engineer at Walmart Global Tech.',
-    siteUrl: 'https://ayushjain.dev', // No trailing slash allowed!
+    siteUrl: 'https://www.ayushjain.dev', // No trailing slash allowed!
     image: '/og.png', // Path to your image you placed in the 'static' folder
     twitterUsername: '@ayushjainid',
   },
