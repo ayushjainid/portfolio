@@ -60,10 +60,12 @@ module.exports = {
     opacity: 0,
     scale: 1,
     easing: 'cubic-bezier(0.645, 0.045, 0.355, 1)',
-    mobile: true,
+    // Phones show every section as it is, so jumping from the menu never lands on empty space.
+    mobile: false,
     reset: false,
     useDelay: 'always',
-    viewFactor: 0.25,
+    // Start the fade once a tenth of a section is on screen, so tall sections don't sit empty.
+    viewFactor: 0.1,
     viewOffset: { top: 0, right: 0, bottom: 0, left: 0 },
   }),
 };

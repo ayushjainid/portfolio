@@ -1,9 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { CSSTransition, TransitionGroup } from 'react-transition-group';
-import styled from 'styled-components';
-import { navDelay, loaderDelay } from '@utils';
-import { usePrefersReducedMotion } from '@hooks';
+import React from 'react';
+import styled, { keyframes } from 'styled-components';
 // import { email } from '@config';
+
+const fadeUp = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
 
 const StyledHeroSection = styled.section`
   ${({ theme }) => theme.mixins.flexCenter};
@@ -45,21 +53,17 @@ const StyledHeroSection = styled.section`
     ${({ theme }) => theme.mixins.bigButton};
     margin-top: 50px;
   }
+
+  /* The intro text is in the page from the first paint and fades in quickly.
+     People who ask for reduced motion see it with no animation. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-item {
+      animation: ${fadeUp} 0.5s cubic-bezier(0.645, 0.045, 0.355, 1) both;
+    }
+  }
 `;
 
 const Hero = () => {
-  const [isMounted, setIsMounted] = useState(false);
-  const prefersReducedMotion = usePrefersReducedMotion();
-
-  useEffect(() => {
-    if (prefersReducedMotion) {
-      return;
-    }
-
-    const timeout = setTimeout(() => setIsMounted(true), navDelay);
-    return () => clearTimeout(timeout);
-  }, []);
-
   const one = <h1>Hi, my name is</h1>;
   const two = <h2 className="big-heading">Ayush Jain.</h2>;
   const three = (
@@ -88,22 +92,11 @@ const Hero = () => {
 
   return (
     <StyledHeroSection>
-      {prefersReducedMotion ? (
-        <>
-          {items.map((item, i) => (
-            <div key={i}>{item}</div>
-          ))}
-        </>
-      ) : (
-        <TransitionGroup component={null}>
-          {isMounted &&
-            items.map((item, i) => (
-              <CSSTransition key={i} classNames="fadeup" timeout={loaderDelay}>
-                <div style={{ transitionDelay: `${i + 1}00ms` }}>{item}</div>
-              </CSSTransition>
-            ))}
-        </TransitionGroup>
-      )}
+      {items.map((item, i) => (
+        <div key={i} className="hero-item" style={{ animationDelay: `${i * 80}ms` }}>
+          {item}
+        </div>
+      ))}
     </StyledHeroSection>
   );
 };
