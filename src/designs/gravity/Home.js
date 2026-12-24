@@ -5,7 +5,7 @@ import { StaticImage } from 'gatsby-plugin-image';
 import { Head } from '@components';
 import data from './data';
 import useGravityField from './useGravityField';
-import { SocialIcon, ArrowUpRight, ArrowRight, Download, Astronaut } from './icons';
+import { SocialIcon, ArrowUpRight, ArrowRight, Download, Spaceship } from './icons';
 import './gravity.css';
 
 const COLORS = { line: 'rgba(232,235,244,0.085)' };
@@ -23,7 +23,7 @@ const SECTIONS = [
 const LOGOS = {
   walmart: { src: '/logos/walmart.svg', wide: true },
   amadeus: { src: '/logos/amadeus.svg', wide: true },
-  nyu: { src: '/logos/nyu.svg', wide: false },
+  nyu: { src: '/logos/nyu.svg', wide: true },
   rvce: { src: '/logos/rvce.svg', wide: false },
 };
 const MONTHS = {
@@ -616,7 +616,7 @@ const GravityHome = () => {
         <i />
       </div>
       <div className="gw-astro" ref={astroRef} aria-hidden="true">
-        <Astronaut />
+        <Spaceship />
       </div>
     </div>
   );

@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 /**
  * Draws the space-time grid on a full-window canvas and bends it toward a "mass":
  * the pointer, or the link or button under it. A click sends a pulse through the grid.
- * The small astronaut and pointer ring follow the cursor on devices with a mouse.
+ * The small spaceship and pointer ring follow the cursor on devices with a mouse.
  *
  * With Reduce Motion on, the grid is drawn once and stays still, and the normal
  * cursor is used.
@@ -28,6 +28,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, ringRef, colors }) => {
       cx: 0,
       cy: 0,
       ax: 0,
+      rot: 0,
       ay: 0,
       on: false,
     };
@@ -138,13 +139,19 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, ringRef, colors }) => {
           Math.abs(W.tdepth - W.depth) < 0.01;
         const astro = astroRef.current;
         if (astro && root.dataset.cursor === 'astro') {
-          const off = 18;
-          W.ax += (W.cx + off - W.ax) * 0.09;
-          W.ay += (W.cy + off - 2 - W.ay) * 0.09;
-          const rot = Math.max(-6, Math.min(6, (W.cx + off - W.ax) * 0.2));
+          const off = 16;
+          const dx = W.cx + off - W.ax;
+          const dy = W.cy + off - 2 - W.ay;
+          W.ax += dx * 0.09;
+          W.ay += dy * 0.09;
+          // The ship turns its nose toward where it is flying and rights itself at rest.
+          const goal = Math.hypot(dx, dy) > 6 ? (Math.atan2(dy, dx) * 180) / Math.PI + 90 : 0;
+          let turn = goal - W.rot;
+          turn -= 360 * Math.round(turn / 360);
+          W.rot += turn * 0.12;
           astro.style.transform = `translate3d(${W.ax.toFixed(1)}px,${W.ay.toFixed(
             1,
-          )}px,0) rotate(${rot.toFixed(1)}deg)`;
+          )}px,0) rotate(${W.rot.toFixed(1)}deg)`;
         }
       }
       // Rest once everything has settled; the next input starts the loop again.

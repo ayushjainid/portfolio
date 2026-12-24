@@ -310,8 +310,8 @@
   height: 11px;
   margin: 9px auto 0;
   border-radius: 50%;
-  border: 1.5px solid var(--acc);
-  background: var(--bg);
+  background: var(--acc);
+  box-shadow: 0 0 0 4px var(--bg);
 }
 .gw-dot.is-current {
   width: 13px;
@@ -595,7 +595,8 @@
   color: var(--mut);
 }
 
-/* Planet rail: one small planet per section, only the current one named. */
+/* Planet rail: one small planet per section. On wide screens every section is named,
+   quietly, with the current one in full color. */
 .gw-rail {
   position: fixed;
   left: clamp(10px, 1.6vw, 28px);
@@ -653,7 +654,6 @@
 .gw-pl.is-on:hover i {
   background: var(--acc);
 }
-/* Only the current section is named; the others show their name on hover or focus. */
 .gw-pl b {
   position: absolute;
   left: 46px;
@@ -678,8 +678,19 @@
   opacity: 1;
 }
 @media (min-width: 1101px) {
+  .gw-pl b {
+    opacity: 0.55;
+    background: transparent;
+    transition: opacity 180ms ease-out, color 180ms ease-out;
+  }
   .gw-pl.is-on b {
     opacity: 1;
+    font-weight: 600;
+  }
+  .gw-pl:hover b,
+  .gw-pl:focus-visible b {
+    opacity: 1;
+    color: var(--ink);
   }
 }
 
@@ -803,7 +814,7 @@
   color: var(--mut);
 }
 
-/* Cursor: a small ring and a line-drawn astronaut that trails it. */
+/* Cursor: a small ring and a spaceship in the accent color that trails it. */
 .gw-astro,
 .gw-cur {
   position: fixed;
@@ -823,8 +834,21 @@
   border: 1.5px solid var(--acc);
 }
 .gw-astro {
-  color: var(--ink);
-  margin: -14px 0 0 -13px;
+  color: var(--acc);
+  margin: -11px 0 0 -9px;
+}
+.gw-astro svg {
+  display: block;
+}
+.gw-flame {
+  transform-origin: 9px 16.6px;
+  animation: gwFlame 900ms ease-in-out infinite alternate;
+}
+@keyframes gwFlame {
+  to {
+    transform: scaleY(0.6);
+    opacity: 0.3;
+  }
 }
 .gw[data-cursor='astro'],
 .gw[data-cursor='astro'] * {
