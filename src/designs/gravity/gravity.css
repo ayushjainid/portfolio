@@ -115,10 +115,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 40px 56px;
+  gap: 40px 48px;
 }
 .gw-hero-text {
-  flex: 1 1 420px;
+  flex: 1 1 360px;
   min-width: 0;
 }
 .gw-name {
@@ -162,12 +162,15 @@
   gap: 12px;
 }
 .gw-photo {
-  flex: 0 1 300px;
+  flex: 0 1 260px;
   max-width: 100%;
   border-radius: 20px;
   overflow: hidden;
 }
 
+.gw .gw-btn {
+  border-radius: 999px;
+}
 .gw-btn {
   display: inline-flex;
   align-items: center;
@@ -227,6 +230,9 @@
 .gw-muted {
   margin: 0;
   color: var(--mut);
+}
+.gw-intro + .gw-btn {
+  margin-top: 24px;
 }
 
 /* Work timeline: one row per role, with its years beside the dot. */
@@ -903,6 +909,9 @@
   }
   .gw-rail {
     left: 2px;
+  }
+  .gw-rail::before {
+    display: none;
   }
   .gw-hero {
     min-height: 0;

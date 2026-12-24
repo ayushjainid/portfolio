@@ -333,6 +333,7 @@ const GravityHome = () => {
             key={s.id}
             className={`gw-pl${k === active ? ' is-on' : ''}`}
             href={`#${s.id}`}
+            aria-label={s.label}
             aria-current={k === active ? 'true' : undefined}
             onClick={e => {
               e.preventDefault();
