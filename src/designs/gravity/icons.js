@@ -92,14 +92,12 @@ export const Download = () => (
   </svg>
 );
 
-export const Spaceship = () => (
-  <svg width="18" height="22" viewBox="0 0 18 22" fill="none" strokeLinejoin="round">
-    <path
-      d="M9 1.2c2.9 2.1 4.3 5.3 4.3 9.2v5.2H4.7v-5.2c0-3.9 1.4-7.1 4.3-9.2z"
-      fill="currentColor"
-    />
-    <circle cx="9" cy="8.6" r="1.9" fill="#0b1020" />
-    <path d="M4.7 11.6 1.6 15v2.4l3.1-1.2zM13.3 11.6l3.1 3.4v2.4l-3.1-1.2z" fill="currentColor" />
-    <path className="gw-flame" d="M7 16.6h4L9 20.8z" fill="currentColor" opacity="0.55" />
+export const Disc = () => (
+  <svg width="24" height="14" viewBox="0 0 24 14" fill="none">
+    <path d="M7.4 6.2C7.6 3.4 9.6 1.4 12 1.4s4.4 2 4.6 4.8z" fill="currentColor" opacity="0.55" />
+    <ellipse cx="12" cy="8" rx="11" ry="3.6" fill="currentColor" />
+    <circle cx="6.6" cy="8.1" r="0.9" fill="#0b1020" />
+    <circle cx="12" cy="8.6" r="0.9" fill="#0b1020" />
+    <circle cx="17.4" cy="8.1" r="0.9" fill="#0b1020" />
   </svg>
 );

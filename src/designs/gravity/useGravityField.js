@@ -3,12 +3,12 @@ import { useEffect } from 'react';
 /**
  * Draws the space-time grid on a full-window canvas and bends it toward a "mass":
  * the pointer, or the link or button under it. A click sends a pulse through the grid.
- * The small spaceship and pointer ring follow the cursor on devices with a mouse.
+ * A small floating disc replaces the pointer on devices with a mouse.
  *
  * With Reduce Motion on, the grid is drawn once and stays still, and the normal
  * cursor is used.
  */
-const useGravityField = ({ rootRef, canvasRef, astroRef, ringRef, colors }) => {
+const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
   useEffect(() => {
     const root = rootRef.current;
     const cv = canvasRef.current;
@@ -27,9 +27,8 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, ringRef, colors }) => {
       tdepth: 1,
       cx: 0,
       cy: 0,
-      ax: 0,
-      rot: 0,
-      ay: 0,
+      px: 0,
+      tilt: 0,
       on: false,
     };
     const pulses = [];
@@ -137,21 +136,13 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, ringRef, colors }) => {
           Math.abs(W.tx - W.x) < 0.5 &&
           Math.abs(W.ty - W.y) < 0.5 &&
           Math.abs(W.tdepth - W.depth) < 0.01;
-        const astro = astroRef.current;
-        if (astro && root.dataset.cursor === 'astro') {
-          const off = 16;
-          const dx = W.cx + off - W.ax;
-          const dy = W.cy + off - 2 - W.ay;
-          W.ax += dx * 0.09;
-          W.ay += dy * 0.09;
-          // The ship turns its nose toward where it is flying and rights itself at rest.
-          const goal = Math.hypot(dx, dy) > 6 ? (Math.atan2(dy, dx) * 180) / Math.PI + 90 : 0;
-          let turn = goal - W.rot;
-          turn -= 360 * Math.round(turn / 360);
-          W.rot += turn * 0.12;
-          astro.style.transform = `translate3d(${W.ax.toFixed(1)}px,${W.ay.toFixed(
-            1,
-          )}px,0) rotate(${W.rot.toFixed(1)}deg)`;
+        const disc = astroRef.current;
+        if (disc && root.dataset.cursor === 'astro') {
+          // The disc banks gently in the direction it moves and levels out at rest.
+          const goal = Math.max(-14, Math.min(14, (W.cx - W.px) * 1.2));
+          W.px = W.cx;
+          W.tilt += (goal - W.tilt) * 0.15;
+          disc.style.setProperty('--tilt', `${W.tilt.toFixed(1)}deg`);
         }
       }
       // Rest once everything has settled; the next input starts the loop again.
@@ -180,8 +171,8 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, ringRef, colors }) => {
       if (e.pointerType === 'mouse' && fine.matches && !reduce.matches) {
         root.dataset.cursor = 'astro';
         root.dataset.link = el ? '1' : '0';
-        if (ringRef.current) {
-          ringRef.current.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
+        if (astroRef.current) {
+          astroRef.current.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
         }
       }
       kick();

@@ -5,7 +5,8 @@ import { StaticImage } from 'gatsby-plugin-image';
 import { Head } from '@components';
 import data from './data';
 import useGravityField from './useGravityField';
-import { SocialIcon, ArrowUpRight, ArrowRight, Download, Spaceship } from './icons';
+import SignalText from './SignalText';
+import { SocialIcon, ArrowUpRight, ArrowRight, Download, Disc } from './icons';
 import './gravity.css';
 
 const COLORS = { line: 'rgba(232,235,244,0.085)' };
@@ -21,7 +22,7 @@ const SECTIONS = [
 ];
 // Wide logos get a wider tile so the wordmark stays readable.
 const LOGOS = {
-  walmart: { src: '/logos/walmart.svg', wide: true },
+  walmart: { src: '/logos/walmart.png', wide: true, bleed: true },
   amadeus: { src: '/logos/amadeus.svg', wide: true },
   nyu: { src: '/logos/nyu.svg', wide: true },
   rvce: { src: '/logos/rvce.svg', wide: false },
@@ -81,7 +82,7 @@ const ext = href => (isExternal(href) ? { target: '_blank', rel: 'noopener noref
 const Logo = ({ id }) => {
   const logo = LOGOS[id];
   return (
-    <span className={`gw-logo${logo.wide ? ' is-wide' : ''}`}>
+    <span className={`gw-logo${logo.wide ? ' is-wide' : ''}${logo.bleed ? ' is-bleed' : ''}`}>
       <img src={logo.src} alt="" width={logo.wide ? 72 : 36} height="36" loading="lazy" />
     </span>
   );
@@ -245,13 +246,25 @@ const GravityHome = () => {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const astroRef = useRef(null);
-  const ringRef = useRef(null);
   const [active, setActive] = useState(0);
   const [jumpOpen, setJumpOpen] = useState(false);
   const [now, setNow] = useState(null);
   const [shortcut, setShortcut] = useState('⌘K');
 
-  useGravityField({ rootRef, canvasRef, astroRef, ringRef, colors: COLORS });
+  useGravityField({ rootRef, canvasRef, astroRef, colors: COLORS });
+
+  // The landing section's scan loop runs only while the section is on screen.
+  useEffect(() => {
+    const hero = document.getElementById('about');
+    if (!hero || !('IntersectionObserver' in window)) {
+      return undefined;
+    }
+    const io = new IntersectionObserver(([entry]) => {
+      hero.classList.toggle('is-live', entry.isIntersecting);
+    });
+    io.observe(hero);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     setNow(new Date());
@@ -388,7 +401,9 @@ const GravityHome = () => {
                 ))}
               </h1>
               <div className="gw-fade">
-                <p className="gw-tagline">I build LLM apps that hold up in production.</p>
+                <p className="gw-tagline">
+                  <SignalText text="I build LLM apps that hold up in production." />
+                </p>
                 <p className="gw-bio">
                   Senior Software Engineer at Walmart Global Tech in San Jose. I lead engineering on
                   ICG, a GenAI insights product that grew from 0 to 500+ users in under a year.
@@ -408,15 +423,24 @@ const GravityHome = () => {
               </div>
             </div>
             <div className="gw-photo gw-fade">
-              <StaticImage
-                src="../../images/me.jpg"
-                alt="Ayush Jain smiling by a river"
-                width={300}
-                aspectRatio={4 / 5}
-                transformOptions={{ cropFocus: 'north' }}
-                placeholder="blurred"
-                loading="eager"
-              />
+              <div className="gw-photo-img">
+                <StaticImage
+                  src="../../images/me.jpg"
+                  alt="Ayush Jain smiling by a river"
+                  width={300}
+                  aspectRatio={4 / 5}
+                  transformOptions={{ cropFocus: 'north' }}
+                  placeholder="blurred"
+                  loading="eager"
+                />
+                <span className="gw-scan" aria-hidden="true" />
+              </div>
+              <span className="gw-hud" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
             </div>
           </div>
         </section>
@@ -612,11 +636,10 @@ const GravityHome = () => {
         </a>
       </footer>
 
-      <div className="gw-cur" ref={ringRef} aria-hidden="true">
-        <i />
-      </div>
       <div className="gw-astro" ref={astroRef} aria-hidden="true">
-        <Spaceship />
+        <span className="gw-disc">
+          <Disc />
+        </span>
       </div>
     </div>
   );
