@@ -1,7 +1,7 @@
 ---
 date: '2022-06-01'
 title: 'Object Character Recognition RESTful Web Service'
-github: 'https://github.com/ayushjainid'
+github: ''
 external: ''
 tech:
   - Python
