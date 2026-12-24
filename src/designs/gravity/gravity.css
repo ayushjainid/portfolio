@@ -1,0 +1,951 @@
+/* Gravity well design. Every rule is scoped to .gw (or .gw-body) so the archived
+   designs are untouched. */
+
+.gw-body {
+  margin: 0;
+  background: #0b1020;
+}
+
+.gw {
+  --bg: #0b1020;
+  --ink: #e8ebf4;
+  --mut: #a6aec6;
+  --acc: #f2a65a;
+  --onacc: #0b1020;
+  --line2: rgba(232, 235, 244, 0.16);
+  --hl: rgba(242, 166, 90, 0.16);
+  --fh: 'Funnel Display', system-ui, sans-serif;
+  --fb: 'Funnel Sans', system-ui, sans-serif;
+  position: relative;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--fb);
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+.gw *,
+.gw *::before,
+.gw *::after {
+  box-sizing: border-box;
+}
+.gw ::selection {
+  background: var(--acc);
+  color: var(--onacc);
+}
+.gw h1,
+.gw h2,
+.gw h3 {
+  text-wrap: balance;
+}
+.gw p {
+  text-wrap: pretty;
+}
+.gw [tabindex='-1']:focus {
+  outline: none;
+}
+.gw a {
+  color: var(--acc);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: background-color 180ms ease-out, box-shadow 180ms ease-out, color 180ms ease-out;
+}
+.gw a:focus-visible,
+.gw button:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 3px;
+}
+/* Links under the cursor get a soft highlight instead of a covering ring. */
+.gw-link:hover,
+.gw-link:focus-visible {
+  background: var(--hl);
+  box-shadow: 0 0 0 5px var(--hl);
+}
+.gw-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.gw-skip {
+  position: fixed;
+  left: 16px;
+  top: -64px;
+  z-index: 20;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--acc);
+  color: var(--onacc) !important;
+  font-weight: 600;
+}
+.gw-skip:focus {
+  top: 16px;
+}
+
+.gw-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.gw-main,
+.gw-footer {
+  position: relative;
+  z-index: 2;
+  max-width: 880px;
+  margin: 0 auto;
+  padding-left: clamp(76px, 8vw, 120px);
+  padding-right: clamp(20px, 4vw, 48px);
+}
+.gw-sec {
+  padding: clamp(72px, 10vw, 132px) 0 0;
+  scroll-margin-top: 16px;
+}
+.gw-hero {
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 64px;
+}
+.gw-hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 40px 56px;
+}
+.gw-hero-text {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+.gw-name {
+  margin: 0;
+  font-family: var(--fh);
+  font-weight: 600;
+  font-size: clamp(46px, 6.6vw, 96px);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+.gw-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.gw-word + .gw-word {
+  margin-left: 0.24em;
+}
+.gw-tagline {
+  margin: 22px 0 0;
+  font-family: var(--fh);
+  font-size: clamp(22px, 2.4vw, 30px);
+  line-height: 1.3;
+  max-width: 620px;
+}
+.gw-bio {
+  margin: 18px 0 0;
+  font-size: 18px;
+  line-height: 1.65;
+  color: var(--mut);
+  max-width: 600px;
+}
+.gw-open {
+  margin: 14px 0 0;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.gw-ctas {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.gw-photo {
+  flex: 0 1 300px;
+  max-width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.gw-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 16px;
+  transition: background-color 200ms ease-out, border-color 200ms ease-out;
+}
+.gw-btn svg {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gw-btn:hover svg {
+  transform: translateX(3px);
+}
+.gw-solid {
+  background: var(--acc);
+  color: var(--onacc) !important;
+}
+.gw-solid:hover {
+  background: #f7bc80;
+}
+.gw-ghost {
+  border: 1.5px solid var(--line2);
+  color: var(--ink) !important;
+}
+.gw-ghost:hover {
+  border-color: var(--acc);
+  background: var(--hl);
+}
+
+.gw-h2,
+.gw-h2b {
+  margin: 0;
+  font-family: var(--fh);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.gw-h2 {
+  font-size: clamp(30px, 3.4vw, 44px);
+  line-height: 1.1;
+}
+.gw-h2b {
+  font-size: clamp(40px, 5.4vw, 76px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.gw-intro {
+  margin: 14px 0 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--mut);
+  max-width: 620px;
+}
+.gw-muted {
+  margin: 0;
+  color: var(--mut);
+}
+
+/* Work timeline: one row per role, with its years beside the dot. */
+.gw-tl {
+  position: relative;
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+}
+.gw-tl::before,
+.gw-tl::after {
+  content: '';
+  position: absolute;
+  left: 117.5px;
+  top: 84px;
+  bottom: 24px;
+  width: 1px;
+  background: var(--line2);
+  transform-origin: top;
+}
+.gw-tl::after {
+  background: var(--acc);
+  opacity: 0.7;
+}
+.gw-co + .gw-co {
+  margin-top: 12px;
+}
+.gw-co-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 22px 130px;
+}
+.gw-co-name {
+  margin: 0;
+  font-family: var(--fh);
+  font-size: clamp(20px, 2vw, 24px);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.gw-co-head .gw-muted {
+  margin-top: 2px;
+  font-size: 15px;
+}
+.gw-roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gw-ti {
+  position: relative;
+  display: grid;
+  grid-template-columns: 88px 24px minmax(0, 1fr);
+  column-gap: 18px;
+  padding-bottom: 44px;
+}
+.gw-yr {
+  font-family: var(--fh);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--mut);
+}
+.gw-yr.is-current {
+  color: var(--ink);
+}
+.gw-dot {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 11px;
+  height: 11px;
+  margin: 9px auto 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--acc);
+  background: var(--bg);
+}
+.gw-dot.is-current {
+  width: 13px;
+  height: 13px;
+  margin-top: 8px;
+  background: var(--acc);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 5.5px var(--acc);
+}
+.gw-job {
+  min-width: 0;
+}
+.gw-role {
+  margin: 0;
+  font-family: var(--fh);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 28px;
+}
+.gw-logo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 7px;
+  border-radius: 12px;
+  background: #fff;
+}
+.gw-logo.is-wide {
+  width: 96px;
+  padding: 8px 10px;
+}
+.gw-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gw-when {
+  margin: 2px 0 0;
+  font-size: 15px;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+.gw-points {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gw-tech {
+  margin: 10px 0 0;
+  font-size: 15px;
+  color: var(--mut);
+}
+
+/* Projects */
+.gw-feat {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 24px;
+}
+.gw-card {
+  display: block;
+  padding: 28px;
+  border-radius: 18px !important;
+  border: 1px solid var(--line2);
+  background: rgba(11, 16, 32, 0.72);
+  color: var(--ink) !important;
+}
+.gw-card-link {
+  transition: border-color 220ms ease-out, background-color 220ms ease-out;
+}
+.gw-card-link:hover {
+  border-color: rgba(242, 166, 90, 0.55);
+  background: rgba(36, 32, 40, 0.8);
+}
+.gw-card-link:hover .gw-arrow {
+  transform: translateX(4px);
+  color: var(--acc);
+}
+.gw-card-kind {
+  margin-top: 6px !important;
+}
+.gw-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  color: var(--acc);
+  font-weight: 600;
+}
+.gw-card h3 {
+  margin: 0;
+  font-family: var(--fh);
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.gw-card .gw-muted {
+  font-size: 15px;
+}
+.gw-card-line {
+  margin: 14px 0 0;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.gw-list {
+  margin-top: 28px;
+}
+.gw-list-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line2);
+}
+.gw-list-row h3 {
+  flex: 0 0 220px;
+  margin: 0;
+  font-family: var(--fh);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.gw-list-row h3 span {
+  font-family: var(--fb);
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--mut);
+}
+.gw-list-row > div {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+.gw-list-row p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Skills and education */
+.gw-skills {
+  margin: 32px 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: 18px 28px;
+}
+.gw-skills dt {
+  font-family: var(--fh);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.gw-skills dd {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--mut);
+}
+.gw-edu {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 36px;
+}
+.gw-edu h3 {
+  margin: 16px 0 0;
+  font-family: var(--fh);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.gw-edu-when {
+  margin-top: 4px !important;
+  font-size: 15px;
+}
+.gw-edu-school {
+  margin: 4px 0 0;
+  font-size: 17px;
+}
+.gw-edu-note {
+  margin-top: 10px !important;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Rows that are whole links: writing and socials */
+.gw-writing,
+.gw-socials {
+  margin-top: 24px;
+  max-width: 720px;
+}
+.gw-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 -14px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: var(--ink) !important;
+}
+.gw-row:hover {
+  background: var(--hl);
+}
+.gw-row:hover .gw-arrow {
+  transform: translateX(4px);
+  color: var(--acc);
+}
+.gw-arrow {
+  flex: none;
+  color: var(--mut);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms ease-out;
+}
+.gw-writing .gw-row {
+  padding-top: 22px;
+  padding-bottom: 22px;
+  border-top: 1px solid var(--line2);
+  border-radius: 0;
+}
+.gw-row-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.gw-row-text b {
+  display: block;
+  font-family: var(--fh);
+  font-weight: 500;
+  font-size: clamp(21px, 2.3vw, 28px);
+  line-height: 1.25;
+}
+.gw-row-text span {
+  display: block;
+  margin-top: 6px;
+  font-size: 16px;
+  color: var(--mut);
+}
+.gw-social {
+  min-height: 60px;
+  border-bottom: 1px solid var(--line2);
+  font-size: 18px;
+}
+.gw-social-icon {
+  flex: none;
+  display: flex;
+  width: 24px;
+  justify-content: center;
+}
+.gw-social b {
+  font-weight: 600;
+}
+.gw-social {
+  flex-wrap: wrap;
+}
+.gw-social-handle {
+  margin-left: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--mut);
+  font-size: 16px;
+}
+.gw-contact {
+  padding-bottom: clamp(72px, 10vw, 120px);
+}
+.gw-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  padding-top: 24px;
+  padding-bottom: 40px;
+  font-size: 15px;
+  color: var(--mut);
+}
+
+/* Planet rail: one small planet per section, only the current one named. */
+.gw-rail {
+  position: fixed;
+  left: clamp(10px, 1.6vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+}
+.gw-rail::before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  bottom: 22px;
+  width: 1px;
+  background: var(--line2);
+}
+.gw-ring {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--acc);
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.gw-pl {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50% !important;
+}
+.gw-pl i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--mut);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), background-color 240ms ease-out;
+}
+.gw-pl.is-on i {
+  background: var(--acc);
+}
+.gw-pl:hover i,
+.gw-pl:focus-visible i {
+  transform: scale(1.4);
+  background: var(--ink);
+}
+.gw-pl.is-on:hover i {
+  background: var(--acc);
+}
+/* Only the current section is named; the others show their name on hover or focus. */
+.gw-pl b {
+  position: absolute;
+  left: 46px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mut);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+}
+.gw-pl.is-on b {
+  color: var(--ink);
+}
+.gw-pl:hover b,
+.gw-pl:focus-visible b {
+  opacity: 1;
+}
+@media (min-width: 1101px) {
+  .gw-pl.is-on b {
+    opacity: 1;
+  }
+}
+
+/* Jump dialog (Cmd+K) */
+.gw-jump-open {
+  position: fixed;
+  right: clamp(12px, 2vw, 28px);
+  top: 16px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line2);
+  background: rgba(11, 16, 32, 0.78);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 200ms ease-out;
+}
+.gw-jump-open:hover {
+  border-color: var(--acc);
+}
+.gw-jump-open kbd {
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--mut);
+}
+.gw-jump {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(560px, calc(100vh - 96px));
+  margin: 12vh auto auto;
+  padding: 0;
+  border: 1px solid var(--line2);
+  border-radius: 16px;
+  background: #121a33;
+  color: var(--ink);
+  font-family: var(--fb);
+}
+.gw-jump[open] {
+  animation: gwPop 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gw-jump::backdrop {
+  background: rgba(5, 8, 18, 0.6);
+}
+.gw-jump-box {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.gw-jump-top {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line2);
+}
+.gw-jump-close {
+  flex: none;
+  min-height: 44px;
+  margin-right: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--mut);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.gw-jump-close:hover {
+  background: var(--hl);
+  color: var(--ink);
+}
+.gw-jump-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  outline: none;
+}
+.gw-jump-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+}
+.gw-jump-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+}
+.gw-jump-item[aria-selected='true'] {
+  background: var(--hl);
+}
+.gw-jump-hint {
+  flex: none;
+  font-size: 14px;
+  color: var(--mut);
+}
+.gw-jump-empty {
+  padding: 14px 12px;
+  color: var(--mut);
+}
+
+/* Cursor: a small ring and a line-drawn astronaut that trails it. */
+.gw-astro,
+.gw-cur {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+.gw-cur i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  border: 1.5px solid var(--acc);
+}
+.gw-astro {
+  color: var(--ink);
+  margin: -14px 0 0 -13px;
+}
+.gw[data-cursor='astro'],
+.gw[data-cursor='astro'] * {
+  cursor: none;
+}
+.gw[data-cursor='astro'] .gw-astro,
+.gw[data-cursor='astro'] .gw-cur {
+  opacity: 1;
+}
+/* Over a link the custom cursor steps aside: the native pointer and the link's own
+   highlight show what will be clicked. */
+.gw[data-cursor='astro'] :is(a, button),
+.gw[data-cursor='astro'] :is(a, button) * {
+  cursor: pointer;
+}
+.gw[data-cursor='astro'] :is(p, li, dd, h1, h2, h3, h4) {
+  cursor: text;
+}
+.gw[data-cursor='astro'][data-link='1'] .gw-cur,
+.gw[data-cursor='astro'][data-link='1'] .gw-astro {
+  opacity: 0;
+}
+.gw[data-cursor='astro'] .gw-jump,
+.gw[data-cursor='astro'] .gw-jump * {
+  cursor: auto;
+}
+
+/* Motion: the name rises letter by letter; sections fade up as they scroll in. */
+.gw-ch {
+  display: inline-block;
+  animation: gwRise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.gw-fade {
+  animation: gwFade 700ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+}
+@keyframes gwRise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+  }
+}
+@keyframes gwFade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes gwGrow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes gwPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@supports (animation-timeline: view()) {
+  .gw-rv {
+    animation: gwFade linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+  .gw-tl::after {
+    animation: gwGrow linear both;
+    animation-timeline: view();
+    animation-range: cover 15% cover 75%;
+  }
+}
+
+@media (max-width: 1100px) {
+  .gw-pl b {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .gw-main,
+  .gw-footer {
+    padding-left: 54px;
+    padding-right: 18px;
+  }
+  .gw-rail {
+    left: 2px;
+  }
+  .gw-hero {
+    min-height: 0;
+    padding-top: 88px;
+  }
+  .gw-ti {
+    grid-template-columns: 20px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .gw-yr {
+    display: none;
+  }
+  .gw-tl::before,
+  .gw-tl::after {
+    left: 10px;
+  }
+  .gw-co-head {
+    margin-left: 34px;
+  }
+  .gw-logo {
+    width: 44px;
+    height: 44px;
+  }
+  .gw-logo.is-wide {
+    width: 80px;
+  }
+  .gw-jump-open span,
+  .gw-jump-open kbd {
+    display: none;
+  }
+  .gw-skills {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .gw-skills dd {
+    margin-bottom: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gw *,
+  .gw *::before,
+  .gw *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -6,6 +6,7 @@
 
 const path = require('path');
 const _ = require('lodash');
+const { designs, activeDesignId } = require('./src/designs/registry');
 
 exports.createPages = async ({ actions, graphql, reporter }) => {
   const { createPage } = actions;
@@ -52,6 +53,23 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
       path: node.frontmatter.slug,
       component: postTemplate,
       context: { slug: node.frontmatter.slug },
+    });
+  });
+
+  // The home page renders only the live design (GATSBY_SITE_DESIGN, or the default),
+  // so its bundle doesn't carry the archived ones.
+  createPage({
+    path: '/',
+    component: path.resolve(`src/designs/${activeDesignId()}/Home.js`),
+  });
+
+  // A preview page for every portfolio design, so any past design stays one link away.
+  const designTemplate = path.resolve('src/templates/design.js');
+  designs.forEach(({ id }) => {
+    createPage({
+      path: `/designs/${id}/`,
+      component: designTemplate,
+      context: { design: id },
     });
   });
 
