@@ -123,6 +123,9 @@
 }
 .gw-name {
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.24em;
   font-family: var(--fh);
   font-weight: 600;
   font-size: clamp(46px, 6.6vw, 96px);
@@ -132,9 +135,6 @@
 .gw-word {
   display: inline-block;
   white-space: nowrap;
-}
-.gw-word + .gw-word {
-  margin-left: 0.24em;
 }
 .gw-tagline {
   margin: 22px 0 0;
