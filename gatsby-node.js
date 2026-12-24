@@ -89,6 +89,10 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
 
 // https://www.gatsbyjs.org/docs/node-apis/#onCreateWebpackConfig
 exports.onCreateWebpackConfig = ({ stage, loaders, actions }) => {
+  // Webpack's persistent cache was serving stale CSS after style-only edits to a
+  // design, so builds skip it. The site is small enough that this costs little.
+  actions.setWebpackConfig({ cache: false });
+
   // https://www.gatsbyjs.org/docs/debugging-html-builds/#fixing-third-party-modules
   if (stage === 'build-html' || stage === 'develop-html') {
     actions.setWebpackConfig({
