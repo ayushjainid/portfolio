@@ -374,7 +374,7 @@ const GravityHome = () => {
             <div className="gw-hero-text">
               <h1 className="gw-name" aria-label="Ayush Jain">
                 {['Ayush', 'Jain'].map((word, w) => (
-                  <span key={word} className="gw-word" aria-hidden="true">
+                  <span key={word} className="gw-name-word" aria-hidden="true">
                     {word.split('').map((ch, i) => (
                       // eslint-disable-next-line react/no-array-index-key
                       <span
