@@ -5,7 +5,6 @@ import { StaticImage } from 'gatsby-plugin-image';
 import { Head } from '@components';
 import data from './data';
 import useGravityField from './useGravityField';
-import SignalText from './SignalText';
 import { SocialIcon, ArrowUpRight, ArrowRight, Download, Disc } from './icons';
 import './gravity.css';
 
@@ -242,6 +241,8 @@ const groupByCompany = jobs =>
     return groups;
   }, []);
 
+const TAGLINE = 'I build LLM apps that hold up in production.';
+
 const GravityHome = () => {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
@@ -402,7 +403,14 @@ const GravityHome = () => {
               </h1>
               <div className="gw-fade">
                 <p className="gw-tagline">
-                  <SignalText text="I build LLM apps that hold up in production." />
+                  <span className="gw-sr">{TAGLINE}</span>
+                  {TAGLINE.split(' ').map((word, i) => (
+                    <React.Fragment key={word}>
+                      <span className="gw-w" aria-hidden="true" style={{ '--i': i }}>
+                        {word}
+                      </span>{' '}
+                    </React.Fragment>
+                  ))}
                 </p>
                 <p className="gw-bio">
                   Senior Software Engineer at Walmart Global Tech in San Jose. I lead engineering on
