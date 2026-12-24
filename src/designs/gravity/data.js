@@ -167,7 +167,7 @@ const data = {
       logo: 'rvce',
       when: 'May 2019',
       where: 'Bengaluru',
-      note: 'GPA 3.7/4.0. Student Placement Coordinator: 89 offers for 60 students.',
+      note: 'GPA 3.7/4.0. Two IEEE papers in computer vision: real-time object detection and tracking (ICIRCA 2018, cited 360+ times) and weapon detection in public places (2020).',
     },
   ],
   writing: [
