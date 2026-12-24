@@ -941,6 +941,10 @@
   display: block;
   margin: -7px 0 0 -12px;
   transform: rotate(var(--tilt, 0deg));
+  transition: scale 160ms ease-out;
+}
+.gw[data-link='1'] .gw-disc {
+  scale: 1.15;
 }
 .gw-disc svg {
   display: block;
@@ -961,18 +965,8 @@
 .gw[data-cursor='astro'] .gw-astro {
   opacity: 1;
 }
-/* Over a link the custom cursor steps aside: the native pointer and the link's own
-   highlight show what will be clicked. */
-.gw[data-cursor='astro'] :is(a, button),
-.gw[data-cursor='astro'] :is(a, button) * {
-  cursor: pointer;
-}
-.gw[data-cursor='astro'] :is(p, li, dd, h1, h2, h3, h4) {
-  cursor: text;
-}
-.gw[data-cursor='astro'][data-link='1'] .gw-astro {
-  opacity: 0;
-}
+/* The disc stays on screen over links too; the link itself shows a soft highlight. */
+
 .gw[data-cursor='astro'] .gw-jump,
 .gw[data-cursor='astro'] .gw-jump * {
   cursor: auto;
