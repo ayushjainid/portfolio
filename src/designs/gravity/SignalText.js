@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 
-// Glyphs from an unknown script. The line arrives as an incoming signal and is
-// translated into English one letter at a time.
+// Glyphs from an unknown script. The line is revealed left to right, and only the
+// few letters at the leading edge flicker through these before settling.
 const GLYPHS = '⟟⏁⍜⌇⟒⋏⎍⌰⟊⏃⌿⍀⎅⟓⊑⋔⌖';
+const EDGE = 2;
 
 /**
  * Renders `text`, decoding it from alien glyphs once on first load.
@@ -47,11 +48,20 @@ const SignalText = ({ text, delay, step }) => {
     <>
       <span className="gw-sr">{text}</span>
       <span aria-hidden="true">
-        {text.split('').map((ch, i) =>
-          i < resolved || ch === ' ' ? (
+        {text.split('').map((ch, i) => {
+          if (i < resolved || ch === ' ') {
             // eslint-disable-next-line react/no-array-index-key
-            <span key={i}>{ch}</span>
-          ) : (
+            return <span key={i}>{ch}</span>;
+          }
+          if (i >= resolved + EDGE) {
+            // eslint-disable-next-line react/no-array-index-key
+            return (
+              <span key={i} className="gw-unsent">
+                {ch}
+              </span>
+            );
+          }
+          return (
             <span
               // eslint-disable-next-line react/no-array-index-key
               key={i}
@@ -59,8 +69,8 @@ const SignalText = ({ text, delay, step }) => {
               data-g={GLYPHS[(i * 7 + tick) % GLYPHS.length]}>
               {ch}
             </span>
-          ),
-        )}
+          );
+        })}
       </span>
     </>
   );
@@ -73,8 +83,8 @@ SignalText.propTypes = {
 };
 
 SignalText.defaultProps = {
-  delay: 650,
-  step: 24,
+  delay: 700,
+  step: 16,
 };
 
 export default SignalText;

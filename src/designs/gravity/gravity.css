@@ -191,8 +191,11 @@
   position: absolute;
   left: 0;
   top: 0;
-  color: var(--acc);
-  opacity: 0.75;
+  color: var(--mut);
+  opacity: 0.6;
+}
+.gw-unsent {
+  color: transparent;
 }
 .gw-hud i {
   position: absolute;
