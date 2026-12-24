@@ -48,7 +48,8 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
       ctx.clearRect(0, 0, w, h);
       const g = 48;
       const s = Math.max(150, Math.min(w, h) * 0.23);
-      const sy = (window.scrollY * 0.12) % g;
+      // Scroll parallax, snapped to device pixels so lines stay crisp.
+      const sy = Math.round(((window.scrollY * 0.12) % g) * dpr) / dpr;
       const dep = W.depth;
       const warp = (x, y) => {
         const dx = W.x - x;
@@ -100,9 +101,19 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
     };
 
     const size = () => {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // Match the bitmap to the box CSS gives the canvas (no scrollbar), so 1px
+      // lines are never resampled. iOS fires resize while its toolbar slides;
+      // small height-only changes on touch screens keep the current bitmap.
+      const nw = cv.clientWidth || window.innerWidth;
+      const nh = cv.clientHeight || window.innerHeight;
+      const ndpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (nw === w && ndpr === dpr && (nh === h || (!fine.matches && Math.abs(nh - h) < 160))) {
+        draw();
+        return;
+      }
+      w = nw;
+      h = nh;
+      dpr = ndpr;
       cv.width = Math.max(1, Math.round(w * dpr));
       cv.height = Math.max(1, Math.round(h * dpr));
       if (!W.on) {
@@ -121,7 +132,10 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
         return;
       }
       let settled = false;
-      if (now - lastDraw >= 1000 / 30 - 3) {
+      // Draw every frame while the visitor is scrolling or moving, so the grid
+      // keeps pace with the page; drop to 30 fps while it settles on its own.
+      const busy = now - lastInput < 400;
+      if (busy || now - lastDraw >= 1000 / 30 - 3) {
         lastDraw = now;
         t += Math.min(0.08, (now - (lastT || now)) / 1000);
         lastT = now;
@@ -169,8 +183,13 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
       W.tdepth = el ? 0.45 : 1;
       lastInput = performance.now();
       if (e.pointerType === 'mouse' && fine.matches && !reduce.matches) {
-        root.dataset.cursor = 'astro';
-        root.dataset.link = el ? '1' : '0';
+        const link = el ? '1' : '0';
+        if (root.dataset.cursor !== 'astro') {
+          root.dataset.cursor = 'astro';
+        }
+        if (root.dataset.link !== link) {
+          root.dataset.link = link;
+        }
         if (astroRef.current) {
           astroRef.current.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
         }
@@ -207,6 +226,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
       if (hovering) {
         hovering = false;
         W.tdepth = 1;
+        root.dataset.link = '0';
       }
       if (reduce.matches) {
         draw();

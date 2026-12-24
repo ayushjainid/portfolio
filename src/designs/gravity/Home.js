@@ -254,19 +254,6 @@ const GravityHome = () => {
 
   useGravityField({ rootRef, canvasRef, astroRef, colors: COLORS });
 
-  // The landing section's scan loop runs only while the section is on screen.
-  useEffect(() => {
-    const hero = document.getElementById('about');
-    if (!hero || !('IntersectionObserver' in window)) {
-      return undefined;
-    }
-    const io = new IntersectionObserver(([entry]) => {
-      hero.classList.toggle('is-live', entry.isIntersecting);
-    });
-    io.observe(hero);
-    return () => io.disconnect();
-  }, []);
-
   useEffect(() => {
     setNow(new Date());
     const platform =
