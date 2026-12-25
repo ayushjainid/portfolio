@@ -14,16 +14,18 @@ const NotFound = () => (
         height="96"
         viewBox="0 0 132 96"
         fill="none">
-        <ellipse cx="66" cy="54" rx="58" ry="18" stroke="currentColor" strokeOpacity="0.22" />
+        {/* The far half of the orbit, then a solid planet, then the near half, so no line
+            shows through the planet or crosses another. */}
+        <path d="M8 54A58 18 0 0 1 124 54" stroke="currentColor" strokeOpacity="0.22" />
         <circle
           cx="66"
           cy="54"
           r="20"
-          fill="currentColor"
-          fillOpacity="0.08"
+          style={{ fill: 'color-mix(in srgb, currentColor 10%, var(--bg))' }}
           stroke="currentColor"
           strokeOpacity="0.35"
         />
+        <path d="M8 54A58 18 0 0 0 124 54" stroke="currentColor" strokeOpacity="0.22" />
         <g className="gw-lost-ship">
           <ellipse cx="0" cy="0" rx="9" ry="3.4" fill="var(--acc)" />
           <path d="M-4 -2.4a4 4 0 0 1 8 0" fill="var(--acc)" />
