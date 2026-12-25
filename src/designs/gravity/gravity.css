@@ -47,7 +47,6 @@
   --card-hover: #242028;
   --panel: #121a33;
   --bar: #4a5474;
-  --scrim: var(--scrim);
   --walmart: #0153e3;
   --tile: #fff;
   --fh: 'Funnel Display', 'Funnel Display Fallback', system-ui, sans-serif;
@@ -706,6 +705,9 @@
   stroke: var(--acc);
   stroke-dasharray: 3 4;
 }
+.gw-dg-trace.is-head {
+  stroke-dasharray: none;
+}
 .is-hot .gw-dg-box {
   stroke: var(--acc);
 }
@@ -870,6 +872,7 @@
 }
 .gw-row-text span {
   display: block;
+  text-wrap: pretty;
   margin-top: 6px;
   font-size: 1rem;
   color: var(--mut);
@@ -995,11 +998,16 @@
 .gw-pl.is-on b {
   color: var(--ink);
 }
-.gw-pl:hover b,
 .gw-pl:active b,
 .gw-pl:focus-visible b,
 .gw-pl.is-peek b {
   opacity: 1;
+}
+/* Touch screens keep :hover after a tap, which would leave the name over the text. */
+@media (hover: hover) {
+  .gw-pl:hover b {
+    opacity: 1;
+  }
 }
 @media (max-width: 1100px) {
   .gw-pl b {
@@ -1542,6 +1550,19 @@
 .gw-designs h2 a {
   display: inline-block;
   padding: 4px 0;
+}
+/* The preview picture above the name opens the same design. */
+.gw-designs h2 a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  aspect-ratio: 8 / 5;
+  border-radius: 14px;
+}
+.gw-designs li:has(h2 a:hover) img {
+  border-color: var(--acc-line);
 }
 .gw-designs h2 a:hover {
   background: var(--hl);

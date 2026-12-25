@@ -94,14 +94,20 @@ Logo.propTypes = {
   id: PropTypes.oneOf(Object.keys(LOGOS)).isRequired,
 };
 
+// Puts keyboard focus on the heading of a section, role or project without scrolling.
+const focusHeading = el => {
+  const isSection = el.tagName === 'SECTION';
+  const heading = isSection ? el.querySelector('h1, h2') : el.querySelector('h3, h4') || el;
+  heading.setAttribute('tabindex', '-1');
+  heading.focus({ preventScroll: true });
+};
+
 // Scrolls to a section, or to one role or project inside it, and moves focus there.
 const goTo = el => {
   const isSection = el.tagName === 'SECTION';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  const heading = isSection ? el.querySelector('h1, h2') : el.querySelector('h3, h4') || el;
-  heading.setAttribute('tabindex', '-1');
-  heading.focus({ preventScroll: true });
+  focusHeading(el);
   if (!isSection) {
     // A short highlight shows which item the search landed on.
     el.classList.add('is-found');
@@ -151,6 +157,17 @@ const GravityHome = () => {
       hold(el.closest('section').id);
       goTo(el);
     }
+  }, []);
+
+  // Arriving from another page at /#resume: Tab should continue from that section. The
+  // router moves focus to the page itself first, so this waits until it has.
+  useEffect(() => {
+    const el = window.location.hash && document.getElementById(window.location.hash.slice(1));
+    if (!el || !el.closest('section')) {
+      return undefined;
+    }
+    const t = setTimeout(() => focusHeading(el), 100);
+    return () => clearTimeout(t);
   }, []);
 
   // Cmd+K or Ctrl+K opens the jump dialog.

@@ -29,7 +29,7 @@ const Icg = () => (
       d="M14 48v52c0 5 10.7 9 24 9s24-4 24-9V48M14 66c0 5 10.7 9 24 9s24-4 24-9M14 84c0 5 10.7 9 24 9s24-4 24-9"
     />
     <ellipse className="gw-dg-line" cx="38" cy="48" rx="24" ry="9" />
-    <Arrow x1="72" x2="92" y="75" />
+    <Arrow x1="72" x2="94" y="47" />
 
     <text x="146" y="20" textAnchor="middle">
       Facts with IDs
@@ -58,7 +58,8 @@ const Icg = () => (
       </text>
     </g>
 
-    <path className="gw-dg-trace" d="M282 112v16q0 8 -8 8H92q-8 0 -8 -8V82q0 -8 8 -8h6" />
+    <path className="gw-dg-trace" d="M282 112v16q0 8 -8 8H92q-8 0 -8 -8V82q0 -8 8 -8h3" />
+    <path className="gw-dg-trace is-head" d="M90 70l5 4l-5 4" />
     <text className="gw-dg-note" x="183" y="156" textAnchor="middle">
       Every number traces back
     </text>

@@ -137,3 +137,6 @@ exports.onCreateWebpackConfig = ({ stage, loaders, actions }) => {
     },
   });
 };
+
+// Temporary: clears a test page that the build cache kept. Removed in the next commit.
+exports.onPostBuild = () => require('fs').rmSync('public/qa', { recursive: true, force: true });
