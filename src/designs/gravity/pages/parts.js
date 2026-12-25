@@ -33,18 +33,16 @@ TagLinks.defaultProps = { tags: null };
 
 export const PostRow = ({ post }) => (
   <li className="gw-post">
-    <h2>
-      <Link className="gw-row" to={withSlash(post.slug)}>
-        <span className="gw-row-text">
-          <b>{post.title}</b>
-          <span>
-            {formatDate(post.date)}
-            {post.description ? ` · ${post.description}` : ''}
-          </span>
+    <Link className="gw-row" to={withSlash(post.slug)}>
+      <div className="gw-row-text">
+        <h2>{post.title}</h2>
+        <span>
+          {formatDate(post.date)}
+          {post.description ? ` · ${post.description}` : ''}
         </span>
-        <ArrowRight className="gw-arrow" />
-      </Link>
-    </h2>
+      </div>
+      <ArrowRight className="gw-arrow" />
+    </Link>
     <TagLinks tags={post.tags} />
   </li>
 );

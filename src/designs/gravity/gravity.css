@@ -64,6 +64,8 @@
 
 .gw {
   position: relative;
+  /* The photo's corner marks start a little outside it and move in. */
+  overflow-x: clip;
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
@@ -164,8 +166,6 @@
   scroll-margin-top: 16px;
 }
 .gw-hero {
-  /* The photo's corner marks start a little outside it and move in. */
-  overflow-x: clip;
   min-height: 92vh;
   display: flex;
   flex-direction: column;
@@ -858,8 +858,11 @@
   flex: 1 1 auto;
   min-width: 0;
 }
-.gw-row-text b {
+.gw-row-text b,
+.gw-post h2 {
   display: block;
+  margin: 0;
+  text-wrap: pretty;
   font-family: var(--fh);
   font-weight: 500;
   font-size: clamp(1.3125rem, 2.3vw, 1.75rem);
@@ -1491,10 +1494,6 @@
 }
 .gw-post {
   padding-bottom: 12px;
-}
-.gw-post h2 {
-  margin: 0;
-  font: inherit;
 }
 .gw-post .gw-row,
 .gw-onward .gw-row {
