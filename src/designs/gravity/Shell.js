@@ -5,6 +5,7 @@ import GravityHead from './GravityHead';
 import Footer from './Footer';
 import { ThemeToggle, useTheme } from './Theme';
 import useBeam from './useSpotlight';
+import useSelecting from './useSelecting';
 
 // The frame for every page besides the home page: posts, tags, past designs and 404.
 // Reading comes first here, so the grid stays still, sits behind the header only, and
@@ -14,6 +15,7 @@ const Shell = ({ title, children }) => {
   const [theme, toggleTheme] = useTheme();
   const rootRef = useRef(null);
   useBeam(rootRef);
+  useSelecting(rootRef);
   useEffect(() => setNow(new Date()), []);
 
   return (

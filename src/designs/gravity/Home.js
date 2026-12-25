@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { StaticImage } from 'gatsby-plugin-image';
 import data from './data';
 import useBeam from './useSpotlight';
+import useSelecting from './useSelecting';
 import usePortal from './usePortal';
 import useGravityField from './useGravityField';
 import useActiveSection from './useActiveSection';
@@ -229,6 +230,7 @@ const GravityHome = () => {
     return () => io.disconnect();
   }, []);
   useBeam(rootRef);
+  useSelecting(rootRef);
 
   // For the engineers who open the console: how the grid works, and a way to say hi.
   useEffect(() => {

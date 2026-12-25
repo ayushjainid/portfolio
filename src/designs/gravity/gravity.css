@@ -243,6 +243,10 @@
   background: color-mix(in srgb, var(--acc) 34%, transparent);
   color: var(--ink);
 }
+/* While text is selected (useSelecting), hover tints step aside so the two never stack. */
+.gw[data-selecting] {
+  --hl: transparent;
+}
 /* Pictures and logos keep their own colors: a tint over a logo drew an orange box inside
    its white tile. */
 .gw img::selection {
@@ -357,14 +361,13 @@
 }
 .gw-name {
   margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 0.24em;
   font-family: var(--fh);
   font-weight: 600;
   font-size: clamp(2.875rem, 6.6vw, 6rem);
   line-height: 0.98;
   letter-spacing: -0.03em;
+  /* A real space between the words, so a selection runs through it without a gap. */
+  word-spacing: 0.02em;
 }
 .gw-name-word {
   display: inline-block;
@@ -1070,6 +1073,11 @@
 }
 .gw-row:hover {
   background: var(--hl);
+}
+/* The dividers would draw a square line across the highlight's rounded corners. */
+.gw:not([data-selecting]) .gw-row:hover::before,
+.gw:not([data-selecting]) .gw-row:hover + .gw-row::before {
+  background: transparent;
 }
 .gw-row:hover .gw-arrow {
   transform: translateX(4px);
