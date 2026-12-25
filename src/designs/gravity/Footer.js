@@ -36,7 +36,11 @@ const Footer = ({ now }) => {
   const orbit = useOrbitTime();
   return (
     <footer className="gw-footer">
-      <span>
+      <span className="gw-sign">Simulated by Ayush</span>
+      <Link className="gw-link" to="/designs/">
+        Past designs
+      </Link>
+      <span className="gw-foot-meta">
         {now ? `© ${now.getFullYear()} · ` : ''}Built with Gatsby
         {orbit && (
           <span className="gw-orbit" aria-hidden="true">
@@ -45,9 +49,6 @@ const Footer = ({ now }) => {
           </span>
         )}
       </span>
-      <Link className="gw-link" to="/designs/">
-        Past designs
-      </Link>
     </footer>
   );
 };
