@@ -331,7 +331,8 @@ const GravityHome = () => {
                 <StaticImage
                   src="../../images/me.jpg"
                   alt="Ayush Jain smiling by a river"
-                  width={300}
+                  width={260}
+                  quality={72}
                   aspectRatio={4 / 5}
                   transformOptions={{ cropFocus: 'north' }}
                   placeholder="blurred"

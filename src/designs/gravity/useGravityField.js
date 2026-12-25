@@ -319,15 +319,37 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
       contrast.addEventListener('change', onContrast);
     }
     document.addEventListener('visibilitychange', onVisible);
-    lastInput = performance.now();
+    // Draw the flat grid at once, and let the well form only once the page has
+    // loaded and the browser is idle, so it never competes with the first paint.
     size();
-    kick();
+    let idleId = 0;
+    const start = () => {
+      if (!dead) {
+        lastInput = performance.now();
+        kick();
+      }
+    };
+    const whenIdle = () => {
+      idleId = window.requestIdleCallback
+        ? window.requestIdleCallback(start, { timeout: 1500 })
+        : window.setTimeout(start, 600);
+    };
+    if (document.readyState === 'complete') {
+      whenIdle();
+    } else {
+      window.addEventListener('load', whenIdle, { once: true });
+    }
 
     redrawRef.current = draw;
 
     return () => {
       redrawRef.current = null;
       dead = true;
+      window.removeEventListener('load', whenIdle);
+      if (window.cancelIdleCallback) {
+        window.cancelIdleCallback(idleId);
+      }
+      clearTimeout(idleId);
       clearTimeout(recheck);
       if (raf) {
         cancelAnimationFrame(raf);

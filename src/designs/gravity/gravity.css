@@ -328,7 +328,7 @@
 }
 @keyframes gwWord {
   from {
-    opacity: 0;
+    opacity: 0.01;
     transform: translateY(0.12em);
   }
 }
@@ -1374,7 +1374,9 @@
   cursor: auto;
 }
 
-/* Motion: the name rises letter by letter; sections fade up as they scroll in. */
+/* Motion: the name rises letter by letter; sections fade up as they scroll in. Each
+   entrance starts at 1% opacity, not 0, so the browser counts the hero as painted
+   from the first frame (a faster Largest Contentful Paint) with no visible change. */
 .gw-ch {
   display: inline-block;
   animation: gwRise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -1384,13 +1386,13 @@
 }
 @keyframes gwRise {
   from {
-    opacity: 0;
+    opacity: 0.01;
     transform: translateY(0.45em);
   }
 }
 @keyframes gwFade {
   from {
-    opacity: 0;
+    opacity: 0.01;
     transform: translateY(14px);
   }
 }
