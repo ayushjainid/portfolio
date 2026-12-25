@@ -27,6 +27,7 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
           node {
             frontmatter {
               slug
+              title
             }
           }
         }
@@ -48,11 +49,15 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
   // Create post detail pages
   const posts = result.data.postsRemark.edges;
 
-  posts.forEach(({ node }) => {
+  posts.forEach(({ node }, i) => {
     createPage({
       path: node.frontmatter.slug,
       component: postTemplate,
-      context: { slug: node.frontmatter.slug },
+      // Posts are sorted newest first; the newest one follows the oldest.
+      context: {
+        slug: node.frontmatter.slug,
+        next: posts.length > 1 ? posts[(i + 1) % posts.length].node.frontmatter : null,
+      },
     });
   });
 
@@ -122,6 +127,8 @@ exports.onCreateWebpackConfig = ({ stage, loaders, actions }) => {
         '@config': path.resolve(__dirname, 'src/config'),
         '@fonts': path.resolve(__dirname, 'src/fonts'),
         '@hooks': path.resolve(__dirname, 'src/hooks'),
+        // The design named by GATSBY_SITE_DESIGN: its posts, tags, archive and 404 pages.
+        '@live-design': path.resolve(__dirname, 'src/designs', activeDesignId()),
         '@images': path.resolve(__dirname, 'src/images'),
         '@pages': path.resolve(__dirname, 'src/pages'),
         '@styles': path.resolve(__dirname, 'src/styles'),

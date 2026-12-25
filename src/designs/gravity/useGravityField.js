@@ -5,10 +5,11 @@ import { useEffect } from 'react';
  * the pointer, or the link or button under it. A click sends a pulse through the grid.
  * A small floating disc replaces the pointer on devices with a mouse.
  *
- * With Reduce Motion on, the grid is drawn once and stays still, and the normal
- * cursor is used.
+ * With Reduce Motion on, the grid is drawn once and stays still, even while scrolling,
+ * and the normal cursor is used. Visitors who ask for more contrast, or use a
+ * high-contrast theme, keep their own cursor too.
  */
-const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
+const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
   useEffect(() => {
     const root = rootRef.current;
     const cv = canvasRef.current;
@@ -18,6 +19,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
     const ctx = cv.getContext('2d');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const fine = window.matchMedia('(pointer: fine)');
+    const contrast = window.matchMedia('(prefers-contrast: more), (forced-colors: active)');
     const W = {
       x: 0,
       y: 0,
@@ -40,8 +42,25 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
     let lastT = 0;
     let t = 0;
     let dead = false;
-    let hovering = false;
+    let mouse = false;
+    let recheck = 0;
     let lastInput = 0;
+    let column = { left: 0, right: 0 };
+
+    // Quieter lines behind the text column, so nothing runs through small type. The
+    // landing section keeps the full grid, and it calms as the visitor scrolls past it.
+    const ink = () => {
+      const past = reduce.matches ? 1 : Math.min(1, window.scrollY / (h * 0.6 || 1));
+      const full = `rgba(${grid.rgb},${grid.alpha})`;
+      const calm = `rgba(${grid.rgb},${(grid.alpha * (1 - 0.55 * past)).toFixed(4)})`;
+      const at = x => Math.max(0, Math.min(1, x / (w || 1)));
+      const g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(at(column.left - 56), column.left > 56 ? full : calm);
+      g.addColorStop(at(column.left - 8), calm);
+      g.addColorStop(at(column.right + 8), calm);
+      g.addColorStop(at(column.right + 56), column.right + 56 < w ? full : calm);
+      return g;
+    };
 
     const draw = () => {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -49,7 +68,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
       const g = 48;
       const s = Math.max(150, Math.min(w, h) * 0.23);
       // Scroll parallax, snapped to device pixels so lines stay crisp.
-      const sy = Math.round(((window.scrollY * 0.12) % g) * dpr) / dpr;
+      const sy = reduce.matches ? 0 : Math.round(((window.scrollY * 0.12) % g) * dpr) / dpr;
       const dep = W.depth;
       const warp = (x, y) => {
         const dx = W.x - x;
@@ -73,7 +92,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
         return [px, py];
       };
       ctx.lineWidth = 1;
-      ctx.strokeStyle = colors.line;
+      ctx.strokeStyle = ink();
       ctx.beginPath();
       for (let y = -g - sy; y < h + g; y += g) {
         for (let x = -g; x <= w + g; x += 16) {
@@ -107,6 +126,15 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
       const nw = cv.clientWidth || window.innerWidth;
       const nh = cv.clientHeight || window.innerHeight;
       const ndpr = Math.min(window.devicePixelRatio || 1, 2);
+      const main = root.querySelector('main');
+      if (main) {
+        const box = main.getBoundingClientRect();
+        const pad = window.getComputedStyle(main);
+        column = {
+          left: box.left + parseFloat(pad.paddingLeft),
+          right: box.right - parseFloat(pad.paddingRight),
+        };
+      }
       if (nw === w && ndpr === dpr && (nh === h || (!fine.matches && Math.abs(nh - h) < 160))) {
         draw();
         return;
@@ -171,24 +199,29 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
       }
     };
 
+    // Over a link the grid calms, so the highlighted link is what stands out. The disc
+    // moves off the words and turns see-through (see gravity.css).
+    const setTarget = target => {
+      const el = target && target.closest ? target.closest('a, button') : null;
+      W.tdepth = el ? 0.45 : 1;
+      const link = !el ? '0' : el.closest('.gw-solid') ? 'solid' : '1';
+      if (root.dataset.link !== link) {
+        root.dataset.link = link;
+      }
+    };
+
     const onMove = e => {
       W.cx = e.clientX;
       W.cy = e.clientY;
       W.on = true;
-      const el = e.target && e.target.closest ? e.target.closest('a, button') : null;
-      hovering = !!el;
-      // Over a link the grid calms, so the highlighted link is what stands out.
       W.tx = e.clientX;
       W.ty = e.clientY;
-      W.tdepth = el ? 0.45 : 1;
       lastInput = performance.now();
-      if (e.pointerType === 'mouse' && fine.matches && !reduce.matches) {
-        const link = el ? '1' : '0';
+      setTarget(e.target);
+      if (e.pointerType === 'mouse' && fine.matches && !reduce.matches && !contrast.matches) {
+        mouse = true;
         if (root.dataset.cursor !== 'astro') {
           root.dataset.cursor = 'astro';
-        }
-        if (root.dataset.link !== link) {
-          root.dataset.link = link;
         }
         if (astroRef.current) {
           astroRef.current.style.transform = `translate3d(${e.clientX}px,${e.clientY}px,0)`;
@@ -217,19 +250,25 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
       kick();
     };
     const onLeave = () => {
+      mouse = false;
       root.dataset.cursor = '';
       root.dataset.link = '0';
       W.tdepth = 1;
     };
     const onScroll = () => {
-      lastInput = performance.now();
-      if (hovering) {
-        hovering = false;
-        W.tdepth = 1;
-        root.dataset.link = '0';
-      }
       if (reduce.matches) {
-        draw();
+        return;
+      }
+      lastInput = performance.now();
+      // The page moved under a mouse that didn't, so look again at what it points to.
+      if (mouse && !recheck) {
+        recheck = setTimeout(() => {
+          recheck = 0;
+          if (!dead && mouse) {
+            setTarget(document.elementFromPoint(W.cx, W.cy));
+            kick();
+          }
+        }, 90);
       }
       kick();
     };
@@ -244,6 +283,11 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
         size();
       } else {
         kick();
+      }
+    };
+    const onContrast = () => {
+      if (contrast.matches) {
+        root.dataset.cursor = '';
       }
     };
     const onVisible = () => {
@@ -261,6 +305,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
     window.addEventListener('scroll', onScroll, { passive: true });
     if (reduce.addEventListener) {
       reduce.addEventListener('change', onMotionPref);
+      contrast.addEventListener('change', onContrast);
     }
     document.addEventListener('visibilitychange', onVisible);
     lastInput = performance.now();
@@ -269,6 +314,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
 
     return () => {
       dead = true;
+      clearTimeout(recheck);
       if (raf) {
         cancelAnimationFrame(raf);
       }
@@ -281,6 +327,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, colors }) => {
       window.removeEventListener('scroll', onScroll);
       if (reduce.removeEventListener) {
         reduce.removeEventListener('change', onMotionPref);
+        contrast.removeEventListener('change', onContrast);
       }
       document.removeEventListener('visibilitychange', onVisible);
     };

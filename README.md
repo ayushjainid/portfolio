@@ -37,10 +37,11 @@ The site can show any design it has had. Each one lives in `src/designs/<id>/` a
   Site configuration, Environment variables. Without it, the site uses `DEFAULT_DESIGN`.
 - **Preview any design** at `/designs/<id>/`, or see them all at `/designs/`. Preview pages
   aren't indexed by search engines.
-- **Add a design** by building it under `src/designs/<id>/`, adding its component to
+- **Add a design** by building its `Home.js` and `pages/` under `src/designs/<id>/`, adding its component to
   `src/designs/index.js` and an entry to `registry.js`.
 
-The blog (`/pensieve`) and archive pages keep the Classic look.
+The live design also supplies the writing, tag, archive and 404 pages, from its `pages/` folder.
+Switching to Classic brings back all of its pages, not only the home page.
 
 ## 🛠 Installation & Set Up
 

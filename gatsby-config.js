@@ -1,4 +1,8 @@
 const config = require('./src/config');
+const { activeDesignId } = require('./src/designs/registry');
+
+// The browser bar and the installed app take the live design's background.
+const classic = activeDesignId() === 'classic';
 
 module.exports = {
   siteMetadata: {
@@ -7,7 +11,7 @@ module.exports = {
     description:
       'Senior software engineer with 6+ years across GenAI, backend and data engineering, specializing in LLM apps with evals, event-driven APIs and big data processing. Currently a Senior Software Engineer at Walmart Global Tech.',
     siteUrl: 'https://www.ayushjain.dev', // No trailing slash allowed!
-    image: '/og.png', // Path to your image you placed in the 'static' folder
+    image: classic ? '/og-classic.png' : '/og.png', // Files in the 'static' folder
     twitterUsername: '@ayushjainid',
   },
   plugins: [
@@ -24,8 +28,8 @@ module.exports = {
         name: 'Ayush Jain',
         short_name: 'AyushJain',
         start_url: '/',
-        background_color: config.colors.darkNavy,
-        theme_color: config.colors.navy,
+        background_color: classic ? config.colors.darkNavy : '#0b1020',
+        theme_color: classic ? config.colors.navy : '#0b1020',
         display: 'minimal-ui',
         icon: 'src/images/logo.png',
       },

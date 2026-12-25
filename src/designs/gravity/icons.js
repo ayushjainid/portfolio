@@ -62,8 +62,9 @@ export const ArrowUpRight = ({ className }) => (
 ArrowUpRight.propTypes = { className: PropTypes.string };
 ArrowUpRight.defaultProps = { className: undefined };
 
-export const ArrowRight = () => (
+export const ArrowRight = ({ className }) => (
   <svg
+    className={className}
     aria-hidden="true"
     width="18"
     height="18"
@@ -76,6 +77,9 @@ export const ArrowRight = () => (
     <path d="M5 12h14M13 6l6 6-6 6" />
   </svg>
 );
+
+ArrowRight.propTypes = { className: PropTypes.string };
+ArrowRight.defaultProps = { className: undefined };
 
 export const Download = () => (
   <svg
@@ -96,8 +100,10 @@ export const Disc = () => (
   <svg width="24" height="14" viewBox="0 0 24 14" fill="none">
     <path d="M7.4 6.2C7.6 3.4 9.6 1.4 12 1.4s4.4 2 4.6 4.8z" fill="currentColor" opacity="0.55" />
     <ellipse cx="12" cy="8" rx="11" ry="3.6" fill="currentColor" />
-    <circle cx="6.6" cy="8.1" r="0.9" fill="#0b1020" />
-    <circle cx="12" cy="8.6" r="0.9" fill="#0b1020" />
-    <circle cx="17.4" cy="8.1" r="0.9" fill="#0b1020" />
+    <g className="gw-disc-lights">
+      <circle cx="6.6" cy="8.1" r="0.9" />
+      <circle cx="12" cy="8.6" r="0.9" />
+      <circle cx="17.4" cy="8.1" r="0.9" />
+    </g>
   </svg>
 );

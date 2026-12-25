@@ -1,14 +1,19 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Helmet } from 'react-helmet';
 import { StaticImage } from 'gatsby-plugin-image';
-import { Head } from '@components';
 import data from './data';
 import useGravityField from './useGravityField';
-import { SocialIcon, ArrowUpRight, ArrowRight, Download, Disc } from './icons';
-import './gravity.css';
+import useActiveSection from './useActiveSection';
+import GravityHead from './GravityHead';
+import JumpDialog from './JumpDialog';
+import Footer from './Footer';
+import { CopyAddress, JumpButton, Rail } from './Chrome';
+import { DIAGRAMS } from './diagrams';
+import { LinkArrow, SmartLink } from './links';
+import { Disc, Download, SocialIcon } from './icons';
 
-const COLORS = { line: 'rgba(232,235,244,0.085)' };
+// The grid's ink, as red, green, blue and strength.
+const GRID = { rgb: '232,235,244', alpha: 0.085 };
 const SECTIONS = [
   { id: 'about', label: 'About' },
   { id: 'work', label: 'Work' },
@@ -19,6 +24,7 @@ const SECTIONS = [
   { id: 'resume', label: 'Resume' },
   { id: 'contact', label: 'Contact' },
 ];
+const SECTION_IDS = SECTIONS.map(s => s.id);
 // Wide logos get a wider tile so the wordmark stays readable.
 const LOGOS = {
   walmart: { src: '/logos/walmart.png', wide: true, bleed: true },
@@ -75,9 +81,6 @@ const describeSpan = (when, now) => {
   return { years, dur, current };
 };
 
-const isExternal = href => /^https?:/.test(href);
-const ext = href => (isExternal(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {});
-
 const Logo = ({ id }) => {
   const logo = LOGOS[id];
   return (
@@ -91,142 +94,21 @@ Logo.propTypes = {
   id: PropTypes.oneOf(Object.keys(LOGOS)).isRequired,
 };
 
-const scrollToId = id => {
-  const el = document.getElementById(id);
-  if (!el) {
-    return;
-  }
+// Scrolls to a section, or to one role or project inside it, and moves focus there.
+const goTo = el => {
+  const isSection = el.tagName === 'SECTION';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  const heading = el.querySelector('h1, h2');
-  if (heading) {
-    heading.setAttribute('tabindex', '-1');
-    heading.focus({ preventScroll: true });
+  const heading = isSection ? el.querySelector('h1, h2') : el.querySelector('h3, h4') || el;
+  heading.setAttribute('tabindex', '-1');
+  heading.focus({ preventScroll: true });
+  if (!isSection) {
+    // A short highlight shows which item the search landed on.
+    el.classList.add('is-found');
+    setTimeout(() => el.classList.remove('is-found'), 1800);
   }
-  if (window.history && window.history.replaceState) {
-    window.history.replaceState(null, '', `#${id}`);
-  }
-};
-
-const JumpDialog = ({ open, onClose }) => {
-  const ref = useRef(null);
-  const [query, setQuery] = useState('');
-  const [index, setIndex] = useState(0);
-  const items = useMemo(
-    () => [
-      ...SECTIONS.map(s => ({ label: s.label, hint: 'Section', action: () => scrollToId(s.id) })),
-      ...data.projects
-        .filter(p => p.link)
-        .map(p => ({ label: p.name, hint: p.linkText, href: p.link })),
-      ...data.writing.map(w => ({ label: w.title, hint: 'Writing', href: w.link })),
-      { label: 'Download resume', hint: 'PDF', href: '/resume.pdf' },
-      { label: 'Send an email', hint: 'Email', href: 'mailto:ayushjainid@gmail.com' },
-    ],
-    [],
-  );
-  const q = query.trim().toLowerCase();
-  const shown = q ? items.filter(i => `${i.label} ${i.hint}`.toLowerCase().includes(q)) : items;
-
-  useEffect(() => {
-    const dlg = ref.current;
-    if (!dlg) {
-      return;
-    }
-    if (open && !dlg.open) {
-      setQuery('');
-      setIndex(0);
-      dlg.showModal();
-    } else if (!open && dlg.open) {
-      dlg.close();
-    }
-  }, [open]);
-
-  const choose = item => {
-    onClose();
-    if (item.action) {
-      setTimeout(item.action, 0);
-    } else if (isExternal(item.href)) {
-      window.open(item.href, '_blank', 'noopener');
-    } else {
-      window.location.href = item.href;
-    }
-  };
-
-  const onKeyDown = e => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setIndex(i => Math.min(shown.length - 1, i + 1));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setIndex(i => Math.max(0, i - 1));
-    } else if (e.key === 'Enter' && shown[index]) {
-      e.preventDefault();
-      choose(shown[index]);
-    }
-  };
-
-  return (
-    // Tapping the dimmed area outside the box closes the dialog.
-    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions, jsx-a11y/click-events-have-key-events
-    <dialog
-      ref={ref}
-      className="gw-jump"
-      aria-label="Jump to"
-      onClose={onClose}
-      onCancel={onClose}
-      onClick={e => {
-        if (e.target === e.currentTarget) {
-          onClose();
-        }
-      }}>
-      <div className="gw-jump-box">
-        <div className="gw-jump-top">
-          <input
-            className="gw-jump-input"
-            type="search"
-            role="combobox"
-            aria-expanded="true"
-            aria-controls="gw-jump-list"
-            aria-activedescendant={shown[index] ? `gw-jump-${index}` : undefined}
-            aria-label="Jump to a section, project or post"
-            placeholder="Jump to a section, project or post"
-            value={query}
-            onChange={e => {
-              setQuery(e.target.value);
-              setIndex(0);
-            }}
-            onKeyDown={onKeyDown}
-            autoComplete="off"
-          />
-          <button type="button" className="gw-jump-close" onClick={onClose}>
-            Close
-          </button>
-        </div>
-        <ul className="gw-jump-list" id="gw-jump-list" role="listbox" aria-label="Results">
-          {shown.map((item, i) => (
-            // eslint-disable-next-line jsx-a11y/click-events-have-key-events
-            <li
-              key={`${item.label}-${item.hint}`}
-              id={`gw-jump-${i}`}
-              role="option"
-              aria-selected={i === index}
-              className="gw-jump-item"
-              onMouseEnter={() => setIndex(i)}
-              onClick={() => choose(item)}>
-              <span>{item.label}</span>
-              <span className="gw-jump-hint">{item.hint}</span>
-            </li>
-          ))}
-          {shown.length === 0 && <li className="gw-jump-empty">Nothing matches “{query}”.</li>}
-        </ul>
-      </div>
-    </dialog>
-  );
-};
-
-JumpDialog.propTypes = {
-  open: PropTypes.bool.isRequired,
-  onClose: PropTypes.func.isRequired,
+  // Keep Gatsby's own state on the entry, so Back still knows the scroll position.
+  window.history.replaceState(window.history.state, '', `#${el.id}`);
 };
 
 // Groups consecutive roles at the same company, so a promotion reads as one story.
@@ -247,12 +129,12 @@ const GravityHome = () => {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const astroRef = useRef(null);
-  const [active, setActive] = useState(0);
+  const [active, hold] = useActiveSection(SECTION_IDS);
   const [jumpOpen, setJumpOpen] = useState(false);
   const [now, setNow] = useState(null);
   const [shortcut, setShortcut] = useState('⌘K');
 
-  useGravityField({ rootRef, canvasRef, astroRef, colors: COLORS });
+  useGravityField({ rootRef, canvasRef, astroRef, grid: GRID });
 
   useEffect(() => {
     setNow(new Date());
@@ -263,28 +145,12 @@ const GravityHome = () => {
     }
   }, []);
 
-  // Light up the planet for the section in the middle of the screen.
-  useEffect(() => {
-    if (!window.IntersectionObserver) {
-      return undefined;
+  const jump = useCallback(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      hold(el.closest('section').id);
+      goTo(el);
     }
-    const io = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            setActive(SECTIONS.findIndex(s => s.id === entry.target.id));
-          }
-        });
-      },
-      { rootMargin: '-40% 0px -55% 0px' },
-    );
-    SECTIONS.forEach(s => {
-      const el = document.getElementById(s.id);
-      if (el) {
-        io.observe(el);
-      }
-    });
-    return () => io.disconnect();
   }, []);
 
   // Cmd+K or Ctrl+K opens the jump dialog.
@@ -307,67 +173,21 @@ const GravityHome = () => {
 
   return (
     <div className="gw" ref={rootRef}>
-      <Head />
-      <Helmet bodyAttributes={{ class: 'gw-body' }}>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600;700&family=Funnel+Sans:wght@400;500;600&display=swap"
-        />
-        <meta name="theme-color" content="#0B1020" />
-      </Helmet>
+      <GravityHead />
 
       <a className="gw-skip" href="#main">
         Skip to content
       </a>
       <canvas ref={canvasRef} className="gw-canvas" aria-hidden="true" />
 
-      <nav className="gw-rail" aria-label="Sections">
-        <span
-          className="gw-ring"
-          aria-hidden="true"
-          style={{ transform: `translateY(${active * 44}px)` }}
-        />
-        {SECTIONS.map((s, k) => (
-          <a
-            key={s.id}
-            className={`gw-pl${k === active ? ' is-on' : ''}`}
-            href={`#${s.id}`}
-            aria-label={s.label}
-            aria-current={k === active ? 'true' : undefined}
-            onClick={e => {
-              e.preventDefault();
-              scrollToId(s.id);
-            }}>
-            <i aria-hidden="true" />
-            <b>{s.label}</b>
-          </a>
-        ))}
-      </nav>
-
-      <button
-        type="button"
-        className="gw-jump-open"
-        aria-label="Jump to"
-        aria-keyshortcuts="Meta+K Control+K"
-        onClick={() => setJumpOpen(true)}>
-        <svg
-          aria-hidden="true"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round">
-          <circle cx="11" cy="11" r="7" />
-          <path d="M20 20l-3.5-3.5" />
-        </svg>
-        <span aria-hidden="true">Jump to</span>
-        <kbd aria-hidden="true">{shortcut}</kbd>
-      </button>
-      <JumpDialog open={jumpOpen} onClose={() => setJumpOpen(false)} />
+      <Rail sections={SECTIONS} active={active} onJump={jump} />
+      <JumpButton shortcut={shortcut} onOpen={() => setJumpOpen(true)} />
+      <JumpDialog
+        open={jumpOpen}
+        sections={SECTIONS}
+        onJump={jump}
+        onClose={() => setJumpOpen(false)}
+      />
 
       <main id="main" className="gw-main">
         <section id="about" className="gw-sec gw-hero" aria-label="About">
@@ -375,34 +195,38 @@ const GravityHome = () => {
             <div className="gw-hero-text">
               <h1 className="gw-name" aria-label="Ayush Jain">
                 {['Ayush', 'Jain'].map((word, w) => (
-                  <span key={word} className="gw-name-word" aria-hidden="true">
-                    {word.split('').map((ch, i) => (
-                      // eslint-disable-next-line react/no-array-index-key
-                      <span
-                        key={i}
-                        className="gw-ch"
-                        style={{ animationDelay: `${60 + (w * 6 + i) * 32}ms` }}>
-                        {ch}
-                      </span>
-                    ))}
-                  </span>
+                  <React.Fragment key={word}>
+                    <span className="gw-name-word" aria-hidden="true">
+                      {word.split('').map((ch, i) => (
+                        <span
+                          // eslint-disable-next-line react/no-array-index-key
+                          key={i}
+                          className="gw-ch"
+                          style={{ animationDelay: `${60 + (w * 6 + i) * 32}ms` }}>
+                          {ch}
+                        </span>
+                      ))}
+                    </span>
+                    {w === 0 && ' '}
+                  </React.Fragment>
                 ))}
               </h1>
               <div className="gw-fade">
                 <p className="gw-tagline">
-                  <span className="gw-sr">{TAGLINE}</span>
                   {TAGLINE.split(' ').map((word, i) => (
                     <React.Fragment key={word}>
-                      <span className="gw-w" aria-hidden="true" style={{ '--i': i }}>
+                      {i > 0 && ' '}
+                      <span className="gw-w" style={{ '--i': i }}>
                         {word}
-                      </span>{' '}
+                      </span>
                     </React.Fragment>
                   ))}
                 </p>
                 <p className="gw-bio">
                   Senior Software Engineer at Walmart Global Tech in San Jose. I lead engineering on
-                  ICG, a GenAI insights product that grew from 0 to 500+ users in under a year.
-                  Before that, C++ airline systems at Amadeus Labs.
+                  ICG, a GenAI insights product that grew from{' '}
+                  <strong>0 to 500+ users in under a year</strong>. Before that, C++ airline systems
+                  at Amadeus Labs.
                 </p>
                 <p className="gw-open">
                   Open to Applied AI, Forward Deployed and Backend engineering roles.
@@ -411,8 +235,8 @@ const GravityHome = () => {
                   <a className="gw-btn gw-solid" href="/resume.pdf">
                     Download resume <Download />
                   </a>
-                  <a className="gw-btn gw-ghost" href="mailto:ayushjainid@gmail.com">
-                    Email me <ArrowRight />
+                  <a className="gw-btn gw-ghost" href={`mailto:${data.email}`}>
+                    Email me
                   </a>
                 </div>
               </div>
@@ -441,6 +265,8 @@ const GravityHome = () => {
         </section>
 
         <section id="work" className="gw-sec" aria-labelledby="gw-h-work">
+          {/* The Classic design called this section "jobs", so old links still land here. */}
+          <span id="jobs" className="gw-old-anchor" />
           <h2 id="gw-h-work" className="gw-h2 gw-rv">
             Work
           </h2>
@@ -459,7 +285,7 @@ const GravityHome = () => {
                 </div>
                 <ol className="gw-roles">
                   {c.roles.map(job => (
-                    <li key={job.when} className="gw-ti gw-rv">
+                    <li key={job.id} id={`role-${job.id}`} className="gw-ti gw-rv">
                       <span className={`gw-yr${job.current ? ' is-current' : ''}`}>
                         {job.years}
                       </span>
@@ -472,12 +298,18 @@ const GravityHome = () => {
                           {job.when}
                           {job.dur ? ` · ${job.dur}` : ''}
                         </p>
+                        <p className="gw-lead">{job.lead}</p>
                         <ul className="gw-points">
                           {job.points.map(p => (
                             <li key={p}>{p}</li>
                           ))}
                         </ul>
                         <p className="gw-tech">{job.tech}</p>
+                        {job.caseStudy && (
+                          <SmartLink className="gw-link gw-after" href={job.caseStudy.link}>
+                            {job.caseStudy.text} <LinkArrow href={job.caseStudy.link} />
+                          </SmartLink>
+                        )}
                       </div>
                     </li>
                   ))}
@@ -488,53 +320,47 @@ const GravityHome = () => {
         </section>
 
         <section id="projects" className="gw-sec" aria-labelledby="gw-h-proj">
-          <h2 id="gw-h-proj" className="gw-h2b gw-rv">
+          <h2 id="gw-h-proj" className="gw-h2 gw-rv">
             Projects
           </h2>
           <div className="gw-feat">
             {featured.map(p => {
-              const body = (
-                <>
+              const Diagram = DIAGRAMS[p.id];
+              return (
+                <article key={p.id} id={`project-${p.id}`} className="gw-card gw-rv">
+                  {Diagram && <Diagram />}
                   <h3>{p.name}</h3>
                   <p className="gw-muted gw-card-kind">
                     {p.kind} · {p.year}
                   </p>
                   <p className="gw-card-line">{p.line}</p>
+                  {p.result && <p className="gw-card-result">{p.result}</p>}
                   <p className="gw-tech">{p.tech}</p>
-                  {p.link && (
-                    <span className="gw-card-cta">
-                      {p.linkText} <ArrowUpRight className="gw-arrow" />
-                    </span>
-                  )}
-                </>
-              );
-              return p.link ? (
-                <a
-                  key={p.name}
-                  className="gw-card gw-card-link gw-rv"
-                  href={p.link}
-                  {...ext(p.link)}>
-                  {body}
-                </a>
-              ) : (
-                <article key={p.name} className="gw-card gw-rv">
-                  {body}
+                  <SmartLink className="gw-card-cta" href={p.link}>
+                    <span className="gw-sr">{p.name}: </span>
+                    {p.linkText} <LinkArrow href={p.link} />
+                  </SmartLink>
                 </article>
               );
             })}
           </div>
           <div className="gw-list">
             {rest.map(p => (
-              <div key={p.name} className="gw-list-row gw-rv">
-                <h3>
-                  {p.name} <span>{p.year}</span>
-                </h3>
-                <div>
+              <div key={p.id} id={`project-${p.id}`} className="gw-list-row gw-rv">
+                <div className="gw-list-head">
+                  <h3>{p.name}</h3>
+                  <p className={`gw-kind${p.standout ? ' is-standout' : ''}`}>
+                    {p.kind} · {p.year}
+                  </p>
+                </div>
+                <div className="gw-list-body">
                   <p>{p.line}</p>
+                  <p className="gw-tech">{p.tech}</p>
                   {p.link && (
-                    <a className="gw-link" href={p.link} {...ext(p.link)}>
-                      {p.linkText}
-                    </a>
+                    <SmartLink className="gw-link" href={p.link}>
+                      <span className="gw-sr">{p.name}: </span>
+                      {p.linkText} <LinkArrow href={p.link} />
+                    </SmartLink>
                   )}
                 </div>
               </div>
@@ -548,10 +374,10 @@ const GravityHome = () => {
           </h2>
           <dl className="gw-skills">
             {data.skills.map(s => (
-              <React.Fragment key={s.group}>
+              <div key={s.id} id={`skill-${s.id}`} className="gw-skill">
                 <dt>{s.group}</dt>
                 <dd>{s.items}</dd>
-              </React.Fragment>
+              </div>
             ))}
           </dl>
         </section>
@@ -562,7 +388,7 @@ const GravityHome = () => {
           </h2>
           <div className="gw-edu">
             {data.education.map(e => (
-              <div key={e.school} className="gw-rv">
+              <div key={e.school} id={`edu-${e.logo}`} className="gw-rv">
                 <Logo id={e.logo} />
                 <h3>{e.degree}</h3>
                 <p className="gw-edu-school">{e.school}</p>
@@ -570,26 +396,37 @@ const GravityHome = () => {
                   {e.when} · {e.where}
                 </p>
                 <p className="gw-muted gw-edu-note">{e.note}</p>
+                {e.more && (
+                  <a
+                    className="gw-link"
+                    href={e.more.link}
+                    onClick={ev => {
+                      ev.preventDefault();
+                      jump(e.more.link.slice(1));
+                    }}>
+                    {e.more.text}
+                  </a>
+                )}
               </div>
             ))}
           </div>
         </section>
 
         <section id="writing" className="gw-sec" aria-labelledby="gw-h-writing">
-          <h2 id="gw-h-writing" className="gw-h2b gw-rv">
+          <h2 id="gw-h-writing" className="gw-h2 gw-rv">
             Writing
           </h2>
           <div className="gw-writing">
             {data.writing.map(w => (
-              <a key={w.title} className="gw-row" href={w.link} {...ext(w.link)}>
+              <SmartLink key={w.title} className="gw-row" href={w.link}>
                 <span className="gw-row-text">
                   <b>{w.title}</b>
                   <span>
                     {w.when} · {w.blurb}
                   </span>
                 </span>
-                <ArrowUpRight className="gw-arrow" />
-              </a>
+                <LinkArrow href={w.link} />
+              </SmartLink>
             ))}
           </div>
         </section>
@@ -605,31 +442,34 @@ const GravityHome = () => {
         </section>
 
         <section id="contact" className="gw-sec gw-contact" aria-labelledby="gw-h-contact">
-          <h2 id="gw-h-contact" className="gw-h2b gw-rv">
+          <h2 id="gw-h-contact" className="gw-h2 gw-rv">
             Get in touch
           </h2>
-          <p className="gw-intro">Email is the fastest way to reach me.</p>
+          <p className="gw-intro">
+            I’m based in San Jose, CA. Email is the fastest way to reach me.
+          </p>
+          <div className="gw-ctas">
+            <a className="gw-btn gw-solid gw-mail" href={`mailto:${data.email}`}>
+              <SocialIcon name="email" /> {data.email}
+            </a>
+            <CopyAddress address={data.email} />
+          </div>
           <div className="gw-socials">
             {data.socials.map(s => (
-              <a key={s.name} className="gw-row gw-social" href={s.url} {...ext(s.url)}>
+              <SmartLink key={s.name} className="gw-row gw-social" href={s.url}>
                 <span className="gw-social-icon">
                   <SocialIcon name={s.icon} />
                 </span>
                 <b>{s.name}</b>
                 <span className="gw-social-handle">{s.handle}</span>
-                <ArrowUpRight className="gw-arrow" />
-              </a>
+                <LinkArrow href={s.url} />
+              </SmartLink>
             ))}
           </div>
         </section>
       </main>
 
-      <footer className="gw-footer">
-        <span>{now ? `© ${now.getFullYear()} · ` : ''}Built with Gatsby</span>
-        <a className="gw-link" href="/designs/">
-          Past designs
-        </a>
-      </footer>
+      <Footer now={now} />
 
       <div className="gw-astro" ref={astroRef} aria-hidden="true">
         <span className="gw-disc">

@@ -1,0 +1,136 @@
+import React, { useEffect, useRef, useState } from 'react';
+import PropTypes from 'prop-types';
+
+/**
+ * The planet rail: one planet per section, on the left. Wide screens name every
+ * section. Narrow ones name the current section for a moment when it changes, and any
+ * planet that is hovered, focused or touched.
+ */
+export const Rail = ({ sections, active, onJump }) => {
+  const [peek, setPeek] = useState(-1);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return undefined;
+    }
+    setPeek(active);
+    const t = setTimeout(() => setPeek(-1), 1400);
+    return () => clearTimeout(t);
+  }, [active]);
+
+  return (
+    <nav className="gw-rail" aria-label="Sections">
+      <span
+        className="gw-ring"
+        aria-hidden="true"
+        style={{ transform: `translateY(${active * 44}px)` }}
+      />
+      {sections.map((s, k) => (
+        <a
+          key={s.id}
+          className={`gw-pl${k === active ? ' is-on' : ''}${k === peek ? ' is-peek' : ''}`}
+          href={`#${s.id}`}
+          aria-label={s.label}
+          aria-current={k === active ? 'true' : undefined}
+          onClick={e => {
+            e.preventDefault();
+            onJump(s.id);
+          }}>
+          <i aria-hidden="true" />
+          <b>{s.label}</b>
+        </a>
+      ))}
+    </nav>
+  );
+};
+
+Rail.propTypes = {
+  sections: PropTypes.arrayOf(PropTypes.shape({ id: PropTypes.string, label: PropTypes.string }))
+    .isRequired,
+  active: PropTypes.number.isRequired,
+  onJump: PropTypes.func.isRequired,
+};
+
+/**
+ * Opens the jump dialog. Where the button would sit over the text (see gravity.css),
+ * it slides away while the visitor scrolls down and returns on the way up or on focus.
+ */
+export const JumpButton = ({ onOpen, shortcut }) => {
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 80) {
+        setAway(false);
+        last = y;
+      } else if (Math.abs(y - last) > 6) {
+        setAway(y > last);
+        last = y;
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  return (
+    <button
+      type="button"
+      className={`gw-jump-open${away ? ' is-away' : ''}`}
+      aria-label="Jump to"
+      aria-haspopup="dialog"
+      aria-keyshortcuts="Meta+K Control+K"
+      onClick={onOpen}>
+      <svg
+        aria-hidden="true"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round">
+        <circle cx="11" cy="11" r="7" />
+        <path d="M20 20l-3.5-3.5" />
+      </svg>
+      <span aria-hidden="true">Jump to</span>
+      <kbd aria-hidden="true">{shortcut}</kbd>
+    </button>
+  );
+};
+
+JumpButton.propTypes = {
+  onOpen: PropTypes.func.isRequired,
+  shortcut: PropTypes.string.isRequired,
+};
+
+/** Copies the email address, for visitors with no mail app set up. */
+export const CopyAddress = ({ address }) => {
+  const [note, setNote] = useState('');
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const copy = async () => {
+    clearTimeout(timer.current);
+    try {
+      await navigator.clipboard.writeText(address);
+      setNote('Copied');
+      timer.current = setTimeout(() => setNote(''), 2500);
+    } catch (err) {
+      // The browser refused, so leave the address on screen to select by hand.
+      setNote(`Couldn’t copy. The address is ${address}`);
+    }
+  };
+  return (
+    <>
+      <button type="button" className="gw-btn gw-ghost" onClick={copy}>
+        Copy address
+      </button>
+      <span className="gw-copied" role="status">
+        {note}
+      </span>
+    </>
+  );
+};
+
+CopyAddress.propTypes = { address: PropTypes.string.isRequired };
