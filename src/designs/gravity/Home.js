@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { StaticImage } from 'gatsby-plugin-image';
 import data from './data';
+import useBeam from './useSpotlight';
 import useGravityField from './useGravityField';
 import useActiveSection from './useActiveSection';
 import GravityHead from './GravityHead';
@@ -202,6 +203,7 @@ const GravityHome = () => {
     };
   }, []);
   useGravityField({ rootRef, canvasRef, astroRef, grid: GRIDS[theme] });
+  useBeam(rootRef);
 
   useEffect(() => {
     setNow(new Date());

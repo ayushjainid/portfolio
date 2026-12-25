@@ -1,13 +1,9 @@
 import { useEffect, useRef } from 'react';
-import { findText } from './useSpotlight';
 
 /**
  * Draws the space-time grid on a full-window canvas and bends it toward a "mass":
  * the pointer, or the link or button under it. A click sends a pulse through the grid.
  * A small floating disc replaces the pointer on devices with a mouse.
- *
- * Over a block of text, that text lights up in the accent color and the grid bends
- * toward it, with the lines nearest it glowing in the accent color too.
  *
  * With Reduce Motion on, the grid is drawn once and stays still, even while scrolling,
  * and the normal cursor is used. Visitors who ask for more contrast, or use a
@@ -48,11 +44,6 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
       on: false,
     };
     const pulses = [];
-    // The lit text: its box eases toward the hovered block, and its glow (a) fades in
-    // and out, so the light travels across the grid from one block to the next.
-    const L = { x: 0, y: 0, w: 0, h: 0, a: 0, ta: 0, el: null, rgb: '242,166,90' };
-    const LIT_STEPS = 6;
-    const litPaths = [];
     let w = 0;
     let h = 0;
     let dpr = 1;
@@ -111,132 +102,32 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
         }
         return [px, py];
       };
-      const lit = L.a > 0.01;
-      const lx0 = L.x - 6;
-      const ly0 = L.y - 6;
-      const lx1 = L.x + L.w + 6;
-      const ly1 = L.y + L.h + 6;
-      // How far a point sits from the lit text's box (0 inside it).
-      const away = (x, y) => {
-        const dx = x < lx0 ? lx0 - x : x > lx1 ? x - lx1 : 0;
-        const dy = y < ly0 ? ly0 - y : y > ly1 ? y - ly1 : 0;
-        return [dx, dy];
-      };
-      const bend = (x, y) => {
-        const p = warp(x, y);
-        if (!lit) {
-          return p;
-        }
-        // The text is a mass too: lines just outside its box lean in toward it.
-        const [dx, dy] = away(p[0], p[1]);
-        const d2 = dx * dx + dy * dy;
-        if (d2 > 0 && d2 < 220 * 220) {
-          const f = Math.exp(-d2 / (2 * 70 * 70)) * L.a * 0.38;
-          const nx = Math.max(lx0, Math.min(lx1, p[0]));
-          const ny = Math.max(ly0, Math.min(ly1, p[1]));
-          p[0] += (nx - p[0]) * f;
-          p[1] += (ny - p[1]) * f;
-        }
-        return p;
-      };
-      // The glow is a halo: brightest just outside the text's edge and faint over the
-      // words themselves, so the lines never compete with the text.
-      const glow = (x, y) => {
-        const [dx, dy] = away(x, y);
-        if (dx === 0 && dy === 0) {
-          return L.a * 0.12;
-        }
-        const d = Math.sqrt(dx * dx + dy * dy) - 16;
-        return Math.exp(-(d * d) / (2 * 36 * 36)) * L.a;
-      };
-      if (lit) {
-        for (let k = 0; k < LIT_STEPS; k += 1) {
-          litPaths[k] = [];
-        }
-      }
-      let last = null;
-      // Adds a line piece to the glowing pass, sorted into a few brightness steps so
-      // the whole glow is drawn in a handful of strokes.
-      const glowSeg = (a, b) => {
-        const v = glow((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
-        if (v > 0.05) {
-          litPaths[Math.min(LIT_STEPS - 1, Math.floor(v * LIT_STEPS))].push(a[0], a[1], b[0], b[1]);
-        }
-      };
       ctx.lineWidth = 1;
       ctx.strokeStyle = ink();
       ctx.beginPath();
       for (let y = -g - sy; y < h + g; y += g) {
         for (let x = -g; x <= w + g; x += 16) {
-          const p = bend(x, y);
+          const p = warp(x, y);
           if (x === -g) {
             ctx.moveTo(p[0], p[1]);
           } else {
             ctx.lineTo(p[0], p[1]);
-            if (lit) {
-              glowSeg(last, p);
-            }
           }
-          last = p;
         }
       }
       for (let x = -g; x < w + g; x += g) {
         let first = true;
         for (let y = -g - sy; y <= h + g; y += 16) {
-          const p = bend(x, y);
+          const p = warp(x, y);
           if (first) {
             ctx.moveTo(p[0], p[1]);
             first = false;
           } else {
             ctx.lineTo(p[0], p[1]);
-            if (lit) {
-              glowSeg(last, p);
-            }
           }
-          last = p;
         }
       }
       ctx.stroke();
-      if (lit) {
-        ctx.lineWidth = 1.25;
-        for (let k = 0; k < LIT_STEPS; k += 1) {
-          const segs = litPaths[k];
-          if (segs.length) {
-            ctx.strokeStyle = `rgba(${L.rgb},${(((k + 1) / LIT_STEPS) * 0.6).toFixed(3)})`;
-            ctx.beginPath();
-            for (let i = 0; i < segs.length; i += 4) {
-              ctx.moveTo(segs[i], segs[i + 1]);
-              ctx.lineTo(segs[i + 2], segs[i + 3]);
-            }
-            ctx.stroke();
-          }
-        }
-      }
-    };
-
-    // The accent color, read from the page so day and night mode both match.
-    const readAccent = () => {
-      const v = window.getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
-      const m = /^#([0-9a-f]{6})$/i.exec(v);
-      if (m) {
-        const n = parseInt(m[1], 16);
-        L.rgb = `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
-      }
-    };
-    const trackLit = ease => {
-      if (L.el) {
-        const r = L.el.getBoundingClientRect();
-        if (L.w === 0) {
-          // The first light appears in place instead of sliding in from a corner.
-          Object.assign(L, { x: r.left, y: r.top, w: r.width, h: r.height });
-        } else {
-          L.x += (r.left - L.x) * ease;
-          L.y += (r.top - L.y) * ease;
-          L.w += (r.width - L.w) * ease;
-          L.h += (r.height - L.h) * ease;
-        }
-      }
-      L.a += (L.ta - L.a) * (ease * 0.7);
     };
 
     const size = () => {
@@ -290,13 +181,11 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
         W.x += (W.tx - W.x) * 0.12;
         W.y += (W.ty - W.y) * 0.12;
         W.depth += (W.tdepth - W.depth) * 0.06;
-        trackLit(0.16);
         while (pulses.length && t - pulses[0].t0 > 1.4) {
           pulses.shift();
         }
         draw();
         settled =
-          Math.abs(L.ta - L.a) < 0.01 &&
           Math.abs(W.tx - W.x) < 0.5 &&
           Math.abs(W.ty - W.y) < 0.5 &&
           Math.abs(W.tdepth - W.depth) < 0.01;
@@ -323,35 +212,9 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
 
     // Over a link the grid calms, so the highlighted link is what stands out. The disc
     // moves off the words and turns see-through (see gravity.css).
-    const main = root.querySelector('main') || root;
-    const setLit = el => {
-      if (el === L.el && (el ? L.ta === 1 : L.ta === 0)) {
-        return;
-      }
-      if (L.el && L.el !== el) {
-        L.el.classList.remove('gw-lit');
-      }
-      if (el) {
-        if (!L.el) {
-          readAccent();
-        }
-        L.el = el;
-        L.ta = 1;
-        el.classList.add('gw-lit');
-      } else {
-        // Keep the last box so the glow fades where it was.
-        if (L.el) {
-          L.el.classList.remove('gw-lit');
-        }
-        L.ta = 0;
-      }
-    };
     const setTarget = target => {
       const el = target && target.closest ? target.closest('a, button') : null;
-      const text = fine.matches && !contrast.matches ? findText(target, main) : null;
-      setLit(text);
-      // Over text the pointer's own well eases off, so the grid leans toward the words.
-      W.tdepth = el ? 0.45 : text ? 0.5 : 1;
+      W.tdepth = el ? 0.45 : 1;
       const link = !el ? '0' : el.closest('.gw-solid') ? 'solid' : '1';
       if (root.dataset.link !== link) {
         root.dataset.link = link;
@@ -402,7 +265,6 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
       root.dataset.cursor = '';
       root.dataset.link = '0';
       W.tdepth = 1;
-      setLit(null);
     };
     const onScroll = () => {
       if (reduce.matches) {
@@ -461,17 +323,11 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
     size();
     kick();
 
-    redrawRef.current = () => {
-      readAccent();
-      draw();
-    };
+    redrawRef.current = draw;
 
     return () => {
       redrawRef.current = null;
       dead = true;
-      if (L.el) {
-        L.el.classList.remove('gw-lit');
-      }
       clearTimeout(recheck);
       if (raf) {
         cancelAnimationFrame(raf);

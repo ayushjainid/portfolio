@@ -20,38 +20,87 @@ export const findText = (node, root) => {
   return el.textContent.trim() ? el : null;
 };
 
-// Inner pages have no live grid, so there the hovered text only lights up in the
-// accent color. The home page does this inside useGravityField, where the grid
-// lights up around the text too.
-const useTextLight = rootRef => {
+// A small, soft flashlight beam follows the pointer over a block of text, and the
+// letters inside it turn the accent color. Each lit element keeps its own color
+// outside the beam (saved in --c), so bold words stay as bright as before.
+const useBeam = rootRef => {
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const clip =
+      typeof CSS !== 'undefined' &&
+      (CSS.supports('background-clip', 'text') || CSS.supports('-webkit-background-clip', 'text'));
+    if (!root || !clip || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       return undefined;
     }
+    const html = document.documentElement;
     const main = root.querySelector('main') || root;
-    let lit = null;
-    const onMove = e => {
-      const el = findText(e.target, main);
-      if (el === lit) {
+    let lit = [];
+    let litEl = null;
+    let px = -999;
+    let py = -999;
+
+    const clear = () => {
+      lit.forEach(n => {
+        n.classList.remove('gw-beam');
+        n.style.removeProperty('--c');
+      });
+      lit = [];
+      litEl = null;
+    };
+    const light = el => {
+      if (el === litEl) {
         return;
       }
-      if (lit) {
-        lit.classList.remove('gw-lit');
+      clear();
+      if (!el) {
+        return;
       }
-      lit = el;
-      if (el) {
-        el.classList.add('gw-lit');
+      const nodes = [el, ...el.querySelectorAll('*')].filter(n => !n.closest('svg'));
+      // Read every color first, then switch them all, so one change can't skew the next.
+      const colors = nodes.map(n => window.getComputedStyle(n).color);
+      nodes.forEach((n, i) => {
+        n.style.setProperty('--c', colors[i]);
+        n.classList.add('gw-beam');
+      });
+      lit = nodes;
+      litEl = el;
+    };
+    const aim = (x, y) => {
+      html.style.setProperty('--bx', `${x}px`);
+      html.style.setProperty('--by', `${y}px`);
+    };
+
+    const onMove = e => {
+      px = e.clientX;
+      py = e.clientY;
+      aim(px, py);
+      light(findText(e.target, main));
+    };
+    const onLeave = () => clear();
+    const onScroll = () => {
+      if (px > -999) {
+        light(findText(document.elementFromPoint(px, py), main));
       }
     };
-    document.addEventListener('pointerover', onMove, { passive: true });
+    // Day and night mode change the saved colors, so light the text again.
+    const watch = new MutationObserver(() => {
+      const el = litEl;
+      clear();
+      light(el);
+    });
+    watch.observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+
+    document.addEventListener('pointermove', onMove, { passive: true });
+    html.addEventListener('pointerleave', onLeave);
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      document.removeEventListener('pointerover', onMove);
-      if (lit) {
-        lit.classList.remove('gw-lit');
-      }
+      watch.disconnect();
+      document.removeEventListener('pointermove', onMove);
+      html.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('scroll', onScroll);
+      clear();
     };
   }, [rootRef]);
 };
 
-export default useTextLight;
+export default useBeam;

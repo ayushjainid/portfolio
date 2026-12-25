@@ -1260,19 +1260,29 @@
   color: var(--mut);
 }
 
-/* Spotlight: the text under the pointer lights up in the accent color. On the home
-   page the space-time grid also bends toward it and glows around it (useGravityField). */
-.gw :is(h1, h2, h3, h4, h5, p, li, dt, dd, blockquote, figcaption, time) {
-  transition: color 280ms ease-out, text-shadow 280ms ease-out;
+/* Flashlight: a small, soft beam follows the pointer over the text under it, and the
+   letters inside the beam turn the accent color. Outside the beam each element keeps
+   its own color (--c, set by useBeam). Both layers are pinned to the window, so the
+   beam lines up across a heading and the bold words inside it. */
+@property --br {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
 }
-.gw .gw-lit,
-.gw .gw-lit :not(svg, svg *) {
-  color: var(--acc);
-  text-shadow: 0 0 22px color-mix(in srgb, var(--acc) 35%, transparent);
-}
-.gw-html[data-theme='light'] .gw .gw-lit,
-.gw-html[data-theme='light'] .gw .gw-lit :not(svg, svg *) {
-  text-shadow: none;
+.gw .gw-beam {
+  --br: 46px;
+  background-image: radial-gradient(
+      circle var(--br) at var(--bx, -999px) var(--by, -999px),
+      var(--acc) 0%,
+      var(--acc) 35%,
+      transparent 100%
+    ),
+    linear-gradient(var(--c), var(--c));
+  background-attachment: fixed, fixed;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: --br 240ms ease-out;
 }
 
 /* Cursor: a small floating disc in the accent color takes the place of the pointer. */
