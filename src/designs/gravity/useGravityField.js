@@ -212,12 +212,34 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
 
     // Over a link the grid calms, so the highlighted link is what stands out. The disc
     // moves off the words and turns see-through (see gravity.css).
-    const setTarget = target => {
-      const el = target && target.closest ? target.closest('a, button') : null;
-      W.tdepth = el ? 0.45 : 1;
-      const link = !el ? '0' : el.closest('.gw-solid') ? 'solid' : '1';
+    // Leaving a link waits a moment before the cursor changes back, so passing over
+    // a run of links (like the side tab) or scrolling past them doesn't make the disc
+    // flick between its two looks.
+    let leaveTimer = 0;
+    const applyLink = (link, depth) => {
+      W.tdepth = depth;
       if (root.dataset.link !== link) {
         root.dataset.link = link;
+      }
+      kick();
+    };
+    const setTarget = target => {
+      const el = target && target.closest ? target.closest('a, button') : null;
+      if (el) {
+        clearTimeout(leaveTimer);
+        leaveTimer = 0;
+        applyLink(el.closest('.gw-solid') ? 'solid' : '1', 0.45);
+      } else if (root.dataset.link && root.dataset.link !== '0') {
+        if (!leaveTimer) {
+          leaveTimer = setTimeout(() => {
+            leaveTimer = 0;
+            if (!dead) {
+              applyLink('0', 1);
+            }
+          }, 140);
+        }
+      } else {
+        W.tdepth = 1;
       }
     };
 
@@ -263,6 +285,8 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
     const onLeave = () => {
       mouse = false;
       root.dataset.cursor = '';
+      clearTimeout(leaveTimer);
+      leaveTimer = 0;
       root.dataset.link = '0';
       W.tdepth = 1;
     };
@@ -345,6 +369,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
     return () => {
       redrawRef.current = null;
       dead = true;
+      clearTimeout(leaveTimer);
       window.removeEventListener('load', whenIdle);
       if (window.cancelIdleCallback) {
         window.cancelIdleCallback(idleId);

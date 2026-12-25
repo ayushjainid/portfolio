@@ -1152,7 +1152,15 @@
   }
 }
 @media (min-width: 1101px) {
+  /* Each name fills its whole 44px row, so moving the pointer up or down the tab never
+     drops into a gap between names, which made the cursor jump back and forth. */
   .gw-pl b {
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    transform: none;
+    padding: 0 10px 0 8px;
     opacity: 0.75;
     background: transparent;
     pointer-events: auto;
