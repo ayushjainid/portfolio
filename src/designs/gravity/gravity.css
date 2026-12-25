@@ -1260,47 +1260,19 @@
   color: var(--mut);
 }
 
-/* Spotlight: a soft pool of light glides behind the text under the pointer and lights
-   it in the accent color. It sits above the text and blends into it, so it still shows
-   over cards. */
-.gw-pool {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 3;
-  width: 0;
-  height: 0;
-  border-radius: 14px;
-  pointer-events: none;
-  opacity: 0;
-  mix-blend-mode: screen;
-  background: radial-gradient(
-      220px circle at var(--sx, 50%) var(--sy, 50%),
-      color-mix(in srgb, var(--acc) 16%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(var(--hl), var(--hl));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 18%, transparent),
-    0 0 48px 6px color-mix(in srgb, var(--acc) 10%, transparent);
-  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    width 520ms cubic-bezier(0.22, 1, 0.36, 1), height 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 260ms ease-out;
-}
-.gw-pool.is-on {
-  opacity: 1;
-}
-.gw-pool.is-snap {
-  transition: opacity 260ms ease-out;
-}
-.gw-html[data-theme='light'] .gw-pool {
-  mix-blend-mode: multiply;
-}
+/* Spotlight: the text under the pointer lights up in the accent color. On the home
+   page the space-time grid also bends toward it and glows around it (useGravityField). */
 .gw :is(h1, h2, h3, h4, h5, p, li, dt, dd, blockquote, figcaption, time) {
-  transition: color 280ms ease-out;
+  transition: color 280ms ease-out, text-shadow 280ms ease-out;
 }
 .gw .gw-lit,
 .gw .gw-lit :not(svg, svg *) {
   color: var(--acc);
+  text-shadow: 0 0 22px color-mix(in srgb, var(--acc) 35%, transparent);
+}
+.gw-html[data-theme='light'] .gw .gw-lit,
+.gw-html[data-theme='light'] .gw .gw-lit :not(svg, svg *) {
+  text-shadow: none;
 }
 
 /* Cursor: a small floating disc in the accent color takes the place of the pointer. */
@@ -1510,9 +1482,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .gw-pool {
-    transition: opacity 160ms linear;
-  }
   .gw *,
   .gw *::before,
   .gw *::after {
