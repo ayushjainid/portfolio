@@ -139,9 +139,15 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
         }
         return p;
       };
+      // The glow is a halo: brightest just outside the text's edge and faint over the
+      // words themselves, so the lines never compete with the text.
       const glow = (x, y) => {
         const [dx, dy] = away(x, y);
-        return Math.exp(-(dx * dx + dy * dy) / (2 * 46 * 46)) * L.a;
+        if (dx === 0 && dy === 0) {
+          return L.a * 0.12;
+        }
+        const d = Math.sqrt(dx * dx + dy * dy) - 16;
+        return Math.exp(-(d * d) / (2 * 36 * 36)) * L.a;
       };
       if (lit) {
         for (let k = 0; k < LIT_STEPS; k += 1) {
@@ -196,7 +202,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
         for (let k = 0; k < LIT_STEPS; k += 1) {
           const segs = litPaths[k];
           if (segs.length) {
-            ctx.strokeStyle = `rgba(${L.rgb},${(((k + 1) / LIT_STEPS) * 0.75).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(${L.rgb},${(((k + 1) / LIT_STEPS) * 0.6).toFixed(3)})`;
             ctx.beginPath();
             for (let i = 0; i < segs.length; i += 4) {
               ctx.moveTo(segs[i], segs[i + 1]);
