@@ -46,6 +46,7 @@
   --card: rgba(11, 16, 32, 0.86);
   --card-hover: #242028;
   --panel: #121a33;
+  --bar: #4a5474;
   --scrim: var(--scrim);
   --walmart: #0153e3;
   --tile: #fff;
@@ -53,7 +54,7 @@
   --fb: 'Funnel Sans', 'Funnel Sans Fallback', system-ui, sans-serif;
   background: var(--bg);
   color-scheme: dark;
-  scrollbar-color: var(--mut) var(--bg);
+  scrollbar-color: var(--bar) var(--bg);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -326,6 +327,8 @@
   border-radius: 999px;
 }
 .gw-btn {
+  font-family: inherit;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -350,6 +353,7 @@
   background: var(--acc-hi);
 }
 .gw-ghost {
+  background: transparent;
   border: 1.5px solid var(--line2);
   color: var(--ink) !important;
 }
@@ -1120,7 +1124,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--mut) transparent;
+  scrollbar-color: var(--bar) transparent;
 }
 .gw-jump-item {
   display: flex;
