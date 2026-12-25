@@ -180,6 +180,7 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
 
 25. **Day mode is tuned on its own, not flipped from night.** Pale text keeps its
     contrast when faded over navy; ink on paper loses it much faster. **[Finding]**
+
     - Measure text on what is really behind it, hover tint included, and after any
       `opacity`. Link text on the tint uses `--acc-hi` (5.8:1); names in the side tab
       stay at 0.9 opacity or more (4.8:1).
@@ -194,6 +195,22 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
     - The phone browser's own bars follow the page color (`theme-color` in
       `GravityHead.js`), so a paper page never sits under a navy bar.
 
+26. **See-through layers never stack into a band. [AJ]** Where two see-through fills
+    meet, they join edge to edge as one even shape; they never overlap in a brighter or
+    darker strip. Check it with Select all on every page, in both modes and at phone
+    width, and by hovering links and rows while text is selected. **[Finding]** for the
+    parts below.
+    - Browsers draw each line's selection box at least as tall as the font's own line
+      box, so any line height below that overlaps. Funnel Display's was cut from 1.25em
+      to 0.95em inside the font file (Safari ignores the CSS way of doing this). Keep
+      heading line height at 1.15 or more, so tails like y and g stay in their own box;
+      only the name goes tighter (0.98), and its first word sits on top.
+    - Hover tints use `--hl`, which turns clear while text is selected.
+    - Pictures, logos and drawings take no selection tint. Text on a solid button keeps
+      its own color when selected.
+    - A divider hides while its row is highlighted, so no square line crosses the
+      highlight's rounded corners.
+
 ### Build notes
 
 - `background-attachment: fixed` with `background-clip: text` does not line up under
@@ -201,3 +218,8 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
   Copies are hidden from screen readers and have their ids removed. **[Finding]**
 - Gatsby's webpack cache can serve stale CSS after CSS-only edits, so it is turned off
   in `gatsby-node.js`. **[Finding]**
+- `funnel-display-latin-wght-normal.woff2` is not the stock file: its ascent and descent
+  are 1020 and -120 (stock 1200 and -300), with the letters untouched. Set the same two
+  numbers again if the font is ever replaced. **[Finding]**
+- Entrance animations on inline letters and words use `backwards`, not `both`, so each
+  letter doesn't stay on its own layer with hairline seams when selected. **[Finding]**
