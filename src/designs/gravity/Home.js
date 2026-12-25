@@ -18,8 +18,8 @@ import { Disc, Download, SocialIcon } from './icons';
 // The grid's ink, as red, green, blue and strength.
 // The grid's line color for each theme.
 const GRIDS = {
-  dark: { rgb: '232,235,244', alpha: 0.085 },
-  light: { rgb: '20,26,46', alpha: 0.1 },
+  dark: { rgb: '232,235,244', alpha: 0.085, acc: '242,166,90', core: '3,5,13', coreA: 1 },
+  light: { rgb: '20,26,46', alpha: 0.1, acc: '168,82,12', core: '20,26,46', coreA: 0.94 },
 };
 const SECTIONS = [
   { id: 'about', label: 'About' },

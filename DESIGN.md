@@ -161,14 +161,18 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
 22. **Delight comes before optimize** when both are asked for, so the speed check
     covers the finished work. **[AJ]**
 23. **The hidden portal stays hidden and subtle. [AJ]** Three quick clicks or taps
-    (within 450ms and 48px) on empty grid send an orange wave out, open a portal, and
-    a second ship with its light shining down flies beside the cursor, then leaves
-    through its own portal. It uses the theme orange, no new color. It never opens
-    from links, buttons, pictures, cards, the side tab or any text, a click that
-    selects text cancels it, the visitor's own pointer is never moved, the grid heals
-    afterwards, it can happen again, Escape closes it, and Reduce Motion gets a fade
-    with no wave or flight. Its parts are made only when it opens, so it costs nothing
-    on load. **[AJ]**
+    (within 450ms and 48px) on empty grid send one wave through the grid itself: the
+    lines ripple and light in the theme orange as the front passes, both driven by
+    the same radius, with no ring drawn over the page. The grid then tears: its lines
+    spiral into a dark core with a thin lit edge. The visitor's own ship, from another
+    universe, rises out of the tear, flies beside the cursor (beside the tap on a
+    phone) with its light shining down, and turns into a second tear that opens on
+    empty grid, never over text. No new color, and the visitor's own pointer is never
+    moved. It never opens from links, buttons, pictures, cards, the side tab or any
+    text, a click that selects text cancels it, the grid heals, it can happen again,
+    Escape closes it, and Reduce Motion gets a fade with no wave, tear or flight. Its
+    parts are made only when it opens, so it costs nothing on load. Review it as a run
+    of frames at Mac and iPhone size, night and day, before shipping. **[AJ]**
 24. **Hidden features never fire by accident.** A gesture that triggers something must
     not overlap a normal one: triple click selects text, double tap zooms on a phone
     (`touch-action: manipulation` on the page), and scrolling is a swipe. Test each

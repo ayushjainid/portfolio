@@ -44,9 +44,13 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef, riftRef
       on: false,
     };
     const pulses = [];
-    // A rift: a deep, narrow well the hidden portal tears in the grid. It eases open
-    // and closed, and the lines around it heal back into place.
-    const R = { x: 0, y: 0, a: 0, ta: 0 };
+    // Rifts: tears the hidden portal makes in the grid. Each pulls the lines around it
+    // into a slow spiral with a dark core, eases open and closed, and the grid heals.
+    const rifts = [];
+    // Grid points sampled each frame, with how strongly each one glows.
+    let pts = new Float32Array(0);
+    let glow = new Float32Array(0);
+    let LIT = 0;
     let w = 0;
     let h = 0;
     let dpr = 1;
@@ -84,18 +88,29 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef, riftRef
       // Scroll parallax, snapped to device pixels so lines stay crisp.
       const sy = reduce.matches ? 0 : Math.round(((window.scrollY * 0.12) % g) * dpr) / dpr;
       const dep = W.depth;
+      const lighting = rifts.some(r => r.a > 0.003) || pulses.some(p => p.glow);
       const warp = (x, y) => {
         const dx = W.x - x;
         const dy = W.y - y;
         const f = Math.exp(-(dx * dx + dy * dy) / (2 * s * s)) * dep;
         let px = x + dx * f * 0.42;
         let py = y + dy * f * 0.42 + f * 16;
-        if (R.a > 0.005) {
-          const rx = R.x - x;
-          const ry = R.y - y;
-          const g2 = Math.exp(-(rx * rx + ry * ry) / (2 * 120 * 120)) * R.a;
-          px += rx * g2 * 0.55;
-          py += ry * g2 * 0.55;
+        let lit = 0;
+        for (let k = 0; k < rifts.length; k += 1) {
+          const r = rifts[k];
+          if (r.a > 0.003) {
+            const rx = r.x - x;
+            const ry = r.y - y;
+            const d2 = rx * rx + ry * ry;
+            const g2 = Math.exp(-d2 / (2 * 84 * 84)) * r.a;
+            // Pulled in and turned a little, so the lines spiral into the core.
+            const spin = 0.24 + 0.05 * Math.sin(t * 1.6 + r.seed);
+            px += (rx * 0.56 - ry * spin) * g2;
+            py += (ry * 0.56 + rx * spin) * g2;
+            // Only the lines closest to the rim catch its light.
+            const rim = (Math.sqrt(d2) - 70) / 34;
+            lit = Math.max(lit, Math.exp(-rim * rim) * r.a * 0.9);
+          }
         }
         for (let k = 0; k < pulses.length; k += 1) {
           const p = pulses[k];
@@ -104,40 +119,123 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef, riftRef
           const ey = y - p.y;
           const d = Math.hypot(ex, ey) || 1;
           const ph = d - age * p.v;
-          if (ph < 90 && ph > -90) {
+          if (p.glow) {
+            // One front carries both the ripple and the light: sharp ahead of it,
+            // trailing off behind it, fading as it travels.
+            if (ph < 36 && ph > -170) {
+              const env = (ph > 0 ? 1 - ph / 36 : Math.exp(ph / 48)) * (1 - age / p.life) ** 1.4;
+              const A = Math.sin(ph / 13) * p.amp * env;
+              px += (ex / d) * A;
+              py += (ey / d) * A;
+              lit = Math.max(lit, env * Math.min(1, age * 6));
+            }
+          } else if (ph < 90 && ph > -90) {
             const A = Math.cos(((ph / 90) * Math.PI) / 2) * p.amp * (1 - age / p.life);
             px += (ex / d) * A;
             py += (ey / d) * A;
           }
         }
+        LIT = lit;
         return [px, py];
       };
+      // Sample every line once: rows, then columns, 16px apart along each line.
+      const cols = Math.floor((w + 2 * g) / 16) + 1;
+      const rows = Math.ceil((h + 2 * g + sy) / g) + 1;
+      const vcols = Math.ceil((w + 2 * g) / g);
+      const vrows = Math.floor((h + 2 * g) / 16) + 1;
+      const n = rows * cols + vcols * vrows;
+      if (pts.length < n * 2) {
+        pts = new Float32Array(n * 2);
+        glow = new Float32Array(n);
+      }
+      let i = 0;
+      for (let r = 0; r < rows; r += 1) {
+        const y = -g - sy + r * g;
+        for (let c = 0; c < cols; c += 1) {
+          const p = warp(-g + c * 16, y);
+          pts[i * 2] = p[0];
+          pts[i * 2 + 1] = p[1];
+          glow[i] = LIT;
+          i += 1;
+        }
+      }
+      for (let c = 0; c < vcols; c += 1) {
+        const x = -g + c * g;
+        for (let r = 0; r < vrows; r += 1) {
+          const p = warp(x, -g - sy + r * 16);
+          pts[i * 2] = p[0];
+          pts[i * 2 + 1] = p[1];
+          glow[i] = LIT;
+          i += 1;
+        }
+      }
+      const lines = [
+        [0, rows, cols],
+        [rows * cols, vcols, vrows],
+      ];
       ctx.lineWidth = 1;
       ctx.strokeStyle = ink();
       ctx.beginPath();
-      for (let y = -g - sy; y < h + g; y += g) {
-        for (let x = -g; x <= w + g; x += 16) {
-          const p = warp(x, y);
-          if (x === -g) {
-            ctx.moveTo(p[0], p[1]);
-          } else {
-            ctx.lineTo(p[0], p[1]);
+      lines.forEach(([o, count, len]) => {
+        for (let l = 0; l < count; l += 1) {
+          const b0 = o + l * len;
+          ctx.moveTo(pts[b0 * 2], pts[b0 * 2 + 1]);
+          for (let k = 1; k < len; k += 1) {
+            ctx.lineTo(pts[(b0 + k) * 2], pts[(b0 + k) * 2 + 1]);
           }
         }
-      }
-      for (let x = -g; x < w + g; x += g) {
-        let first = true;
-        for (let y = -g - sy; y <= h + g; y += 16) {
-          const p = warp(x, y);
-          if (first) {
-            ctx.moveTo(p[0], p[1]);
-            first = false;
-          } else {
-            ctx.lineTo(p[0], p[1]);
-          }
-        }
-      }
+      });
       ctx.stroke();
+      if (lighting) {
+        // Lit segments, drawn in a few strengths of the accent so it stays cheap.
+        const steps = 6;
+        const rgb = gridRef.current.acc || '242,166,90';
+        for (let q = 1; q <= steps; q += 1) {
+          const lo = (q - 0.5) / steps;
+          const hi = (q + 0.5) / steps;
+          ctx.beginPath();
+          let any = false;
+          lines.forEach(([o, count, len]) => {
+            for (let l = 0; l < count; l += 1) {
+              const b0 = o + l * len;
+              for (let k = 1; k < len; k += 1) {
+                const v = (glow[b0 + k - 1] + glow[b0 + k]) / 2;
+                if (v >= lo && (v < hi || q === steps)) {
+                  ctx.moveTo(pts[(b0 + k - 1) * 2], pts[(b0 + k - 1) * 2 + 1]);
+                  ctx.lineTo(pts[(b0 + k) * 2], pts[(b0 + k) * 2 + 1]);
+                  any = true;
+                }
+              }
+            }
+          });
+          if (any) {
+            ctx.strokeStyle = `rgba(${rgb},${(0.9 * q) / steps})`;
+            ctx.lineWidth = 1 + (0.4 * q) / steps;
+            ctx.stroke();
+          }
+        }
+        ctx.lineWidth = 1;
+        // The core of each rift: depth that falls away to nothing at its edge.
+        rifts.forEach(r => {
+          if (r.a < 0.01) {
+            return;
+          }
+          const e = (1 - (1 - r.a) ** 3) * (gridRef.current.coreA || 1);
+          const rad = 30 * e;
+          const gr = ctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, rad * 1.6);
+          const core = gridRef.current.core || '2,4,11';
+          // A clean dark core with a thin lit edge, so it reads as a hole, not a smudge.
+          gr.addColorStop(0, `rgba(${core},${0.97 * e})`);
+          gr.addColorStop(0.5, `rgba(${core},${0.92 * e})`);
+          gr.addColorStop(0.57, `rgba(${rgb},${0.6 * e})`);
+          gr.addColorStop(0.66, `rgba(${rgb},${0.18 * e})`);
+          gr.addColorStop(1, `rgba(${rgb},0)`);
+          ctx.fillStyle = gr;
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, rad * 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      }
     };
 
     const size = () => {
@@ -183,15 +281,23 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef, riftRef
       let settled = false;
       // Draw every frame while the visitor is scrolling or moving, so the grid
       // keeps pace with the page; drop to 30 fps while it settles on its own.
-      const busy = now - lastInput < 400;
+      const busy = now - lastInput < 400 || rifts.length > 0 || pulses.some(p => p.glow);
       if (busy || now - lastDraw >= 1000 / 30 - 3) {
         lastDraw = now;
-        t += Math.min(0.08, (now - (lastT || now)) / 1000);
+        const dt = Math.min(0.08, (now - (lastT || now)) / 1000);
+        t += dt;
         lastT = now;
         W.x += (W.tx - W.x) * 0.12;
         W.y += (W.ty - W.y) * 0.12;
         W.depth += (W.tdepth - W.depth) * 0.06;
-        R.a += (R.ta - R.a) * (R.ta > R.a ? 0.14 : 0.05);
+        for (let k = rifts.length - 1; k >= 0; k -= 1) {
+          const r = rifts[k];
+          // Opens with a long ease out; closes faster, as exits should.
+          r.a += (r.ta - r.a) * (1 - Math.exp(-dt * (r.ta > r.a ? 5 : 9)));
+          if (r.ta === 0 && r.a < 0.003) {
+            rifts.splice(k, 1);
+          }
+        }
         for (let k = pulses.length - 1; k >= 0; k -= 1) {
           if (t - pulses[k].t0 > pulses[k].life) {
             pulses.splice(k, 1);
@@ -199,7 +305,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef, riftRef
         }
         draw();
         settled =
-          Math.abs(R.ta - R.a) < 0.005 &&
+          !rifts.length &&
           Math.abs(W.tx - W.x) < 0.5 &&
           Math.abs(W.ty - W.y) < 0.5 &&
           Math.abs(W.tdepth - W.depth) < 0.01;
@@ -386,22 +492,40 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef, riftRef
         if (dead || reduce.matches) {
           return;
         }
-        pulses.push({ x, y, t0: t, v: o.v || 300, amp: o.amp || 9, life: o.life || 3 });
+        pulses.push({
+          x,
+          y,
+          t0: t,
+          v: o.v || 300,
+          amp: o.amp || 9,
+          life: o.life || 3,
+          glow: !!o.glow,
+        });
         lastInput = performance.now();
         kick();
       };
     }
     if (riftRef) {
       // eslint-disable-next-line no-param-reassign
-      riftRef.current = (x, y, open) => {
+      riftRef.current = (id, x, y, open) => {
         if (dead || reduce.matches) {
           return;
         }
+        let r = rifts.find(q => q.id === id);
         if (open) {
-          R.x = x;
-          R.y = y;
+          if (!r) {
+            r = { id, x, y, a: 0, ta: 1, seed: Math.random() * 6 };
+            rifts.push(r);
+          }
+          r.ta = 1;
+        } else if (r) {
+          r.ta = 0;
+        } else if (id === '*') {
+          rifts.forEach(q => {
+            // eslint-disable-next-line no-param-reassign
+            q.ta = 0;
+          });
         }
-        R.ta = open ? 1 : 0;
         lastInput = performance.now();
         kick();
       };

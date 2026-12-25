@@ -40,152 +40,210 @@ const usePortal = ({ rootRef, pulseRef, riftRef }) => {
       return !findText(el, main);
     };
 
-    const SHIP =
-      '<svg width="24" height="14" viewBox="0 0 24 14" fill="none">' +
-      '<path d="M7.4 6.2C7.6 3.4 9.6 1.4 12 1.4s4.4 2 4.6 4.8z" fill="currentColor" opacity="0.55"/>' +
-      '<ellipse cx="12" cy="8" rx="11" ry="3.6" fill="currentColor"/>' +
-      '<g class="gw-disc-lights"><circle cx="6.6" cy="8.1" r="0.9"/><circle cx="12" cy="8.6" r="0.9"/><circle cx="17.4" cy="8.1" r="0.9"/></g></svg>';
     const made = [];
     const add = (cls, html, x, y) => {
       const n = document.createElement('div');
       n.className = cls;
       n.setAttribute('aria-hidden', 'true');
-      if (html) {
-        n.innerHTML = html;
-      }
+      n.innerHTML = html;
       n.style.left = `${x}px`;
       n.style.top = `${y}px`;
       document.body.appendChild(n);
       made.push(n);
       return n;
     };
-    const portalAt = (x, y, calm) => {
-      const n = add(
-        `gw-portal${calm ? ' is-calm' : ''}`,
-        '<span class="gw-portal-rim"></span><span class="gw-portal-core"></span>',
-        x,
-        y,
-      );
-      requestAnimationFrame(() => n.classList.add('is-open'));
-      return n;
-    };
-    const shut = n => {
-      n.classList.remove('is-open');
-      n.classList.add('is-closing');
+    // The second ship is the visitor's own ship from another universe: the same
+    // drawing, with its light on.
+    const shipHtml = () => {
+      const own = root.querySelector('.gw-astro svg');
+      const svg = own ? own.outerHTML : '';
+      return `<span class="gw-twin-light"><i></i></span><span class="gw-twin-body">${svg}</span>`;
     };
     let pointer = { x: 0, y: 0, seen: false };
     const onMove = e => {
-      pointer = { x: e.clientX, y: e.clientY, seen: e.pointerType === 'mouse' };
+      if (e.pointerType === 'mouse') {
+        pointer = { x: e.clientX, y: e.clientY, seen: true };
+      }
     };
     let raf = 0;
+    const ease = k => 1 - (1 - k) ** 3;
+
+    // Reduce Motion: no wave, tear or flight. A quiet portal and the second ship
+    // fade in beside the spot, and fade out.
+    const calmPortal = (x, y) => {
+      const pt = add('gw-portal is-calm', '<span class="gw-portal-core"></span>', x, y);
+      const ship = add('gw-twin is-calm', shipHtml(), x + 40, y - 30);
+      requestAnimationFrame(() => {
+        pt.classList.add('is-open');
+        ship.classList.add('is-out', 'is-lit');
+      });
+      later(() => {
+        pt.classList.remove('is-open');
+        ship.classList.remove('is-out', 'is-lit');
+      }, 2600);
+      later(() => {
+        made.splice(0).forEach(n => n.remove());
+        open = false;
+      }, 3000);
+    };
 
     const openPortal = (x, y) => {
       open = true;
-      const calm = reduce.matches;
+      if (reduce.matches || !riftRef.current) {
+        calmPortal(x, y);
+        return;
+      }
       const W = window.innerWidth;
       const H = window.innerHeight;
-
-      // 1. The orange wave, and the grid rippling with it.
-      if (!calm) {
-        add('gw-wave', '', x, y);
-        if (pulseRef.current) {
-          pulseRef.current(x, y, { v: 520, amp: 12, life: 1.8 });
-        }
-        if (riftRef.current) {
-          riftRef.current(x, y, true);
-        }
+      // 1. One wave front ripples through the grid and lights it as it passes.
+      if (pulseRef.current) {
+        pulseRef.current(x, y, { v: 640, amp: 7, life: 2.1, glow: true });
       }
-      // 2. The portal opens where the visitor clicked.
-      const a = portalAt(x, y, calm);
+      // 2. Just behind the wave, the grid tears open where the visitor clicked.
+      later(() => riftRef.current && riftRef.current('a', x, y, true), 160);
 
-      // 3. A second ship comes out, light on, and flies beside the cursor.
-      const ship = add(
-        `gw-twin${calm ? ' is-calm' : ''}`,
-        `<span class="gw-twin-light"></span>${SHIP}`,
-        x,
-        y,
-      );
-      const pos = { x, y };
-      const side = () => {
-        // Beside the cursor, up and to the left, kept on screen; without a mouse,
-        // beside the spot that was tapped.
+      const ship = add('gw-twin', shipHtml(), x, y);
+      const st = { x, y, vx: 0, vy: 0, s: 0.1, rot: 0, o: 0 };
+      let phase = 'wait';
+      let p0 = performance.now();
+      let exit = null;
+      let last = p0;
+      const beside = () => {
         const bx = pointer.seen ? pointer.x : x;
         const by = pointer.seen ? pointer.y : y;
         return {
-          x: Math.max(30, Math.min(W - 30, bx - 46)),
-          y: Math.max(30, Math.min(H - 60, by - 34)),
+          x: Math.max(28, Math.min(W - 28, bx - 52)),
+          y: Math.max(28, Math.min(H - 70, by - 30)),
         };
       };
-      let phase = 'out';
-      let t0 = performance.now();
-      let exit = null;
-      const fly = now => {
+      const go = name => {
+        phase = name;
+        p0 = performance.now();
+      };
+      const spring = (goal, k, dt) => {
+        const c = 2 * Math.sqrt(k);
+        st.vx += ((goal.x - st.x) * k - st.vx * c) * dt;
+        st.vy += ((goal.y - st.y) * k - st.vy * c) * dt;
+        st.x += st.vx * dt;
+        st.y += st.vy * dt;
+      };
+      const frame = now => {
         raf = 0;
-        const t = now - t0;
-        let goal = side();
-        let k = 0.07;
-        if (phase === 'leave' && exit) {
-          goal = exit;
-          k = 0.12;
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const u = now - p0;
+        let bank = 0;
+        if (phase === 'emerge') {
+          // Rises out of the tear, growing to full size as it clears the rim.
+          const k = Math.min(1, u / 700);
+          const e = ease(k);
+          st.x = x + Math.sin(e * Math.PI * 0.5) * 18;
+          st.y = y - e * 44;
+          st.s = 0.12 + 0.88 * e;
+          st.o = Math.min(1, k * 2.5);
+          bank = (1 - e) * -16;
+          if (k >= 1) {
+            go('follow');
+            ship.classList.add('is-lit');
+          }
+        } else if (phase === 'follow' || phase === 'leave') {
+          spring(phase === 'leave' && exit ? exit : beside(), phase === 'leave' ? 34 : 18, dt);
+          bank = Math.max(-16, Math.min(16, st.vx * 0.035));
+          if (
+            phase === 'leave' &&
+            exit &&
+            (Math.hypot(exit.x - st.x, exit.y - st.y) < 10 || u > 900)
+          ) {
+            exit.ax = Math.atan2(st.y - exit.y, st.x - exit.x);
+            exit.r0 = Math.hypot(st.x - exit.x, st.y - exit.y);
+            go('enter');
+          }
+        } else if (phase === 'enter') {
+          // Drawn into the tear on a tightening turn, shrinking as it goes.
+          const k = Math.min(1, u / 560);
+          const e = k * k;
+          const ang = exit.ax + e * Math.PI * 1.4;
+          const rad = exit.r0 * (1 - e);
+          st.x = exit.x + Math.cos(ang) * rad;
+          st.y = exit.y + Math.sin(ang) * rad;
+          st.s = 1 - 0.92 * e;
+          st.o = 1 - e ** 3;
+          bank = e * 40;
+          if (k >= 1) {
+            go('gone');
+            riftRef.current && riftRef.current('b', 0, 0, false);
+          }
         }
-        if (calm) {
-          Object.assign(pos, goal);
-        } else {
-          pos.x += (goal.x - pos.x) * k;
-          pos.y += (goal.y - pos.y) * k;
-        }
-        const bob = calm ? 0 : Math.sin(t / 260) * 2;
-        ship.style.transform = `translate3d(${pos.x - x}px, ${pos.y - y + bob}px, 0)`;
+        st.rot += (bank - st.rot) * Math.min(1, dt * 10);
+        ship.style.transform = `translate3d(${(st.x - x).toFixed(1)}px,${(st.y - y).toFixed(
+          1,
+        )}px,0) rotate(${st.rot.toFixed(1)}deg) scale(${st.s.toFixed(3)})`;
+        ship.style.opacity = st.o.toFixed(3);
         if (phase !== 'gone') {
-          raf = requestAnimationFrame(fly);
+          raf = requestAnimationFrame(frame);
         }
       };
 
-      later(
-        () => {
-          ship.classList.add('is-out');
-          t0 = performance.now();
-          raf = requestAnimationFrame(fly);
-        },
-        calm ? 150 : 420,
-      );
       later(() => {
-        shut(a);
+        go('emerge');
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }, 420);
+      later(() => riftRef.current && riftRef.current('a', 0, 0, false), 1350);
+      // 3. A second tear opens a little ahead of the ship, and it heads for it.
+      later(() => {
+        // The way out opens on empty grid near the ship, never over text or
+        // controls; with no room nearby, it opens right where the ship is.
+        const clear = (cx, cy) =>
+          cx > 40 &&
+          cx < W - 40 &&
+          cy > 50 &&
+          cy < H - 60 &&
+          [
+            [0, 0],
+            [-34, 0],
+            [34, 0],
+            [0, -34],
+            [0, 34],
+          ].every(([ox, oy]) => {
+            const el = document.elementFromPoint(cx + ox, cy + oy);
+            return el && emptyGrid({ target: el });
+          });
+        const dir = st.x > W / 2 ? -1 : 1;
+        const tries = [
+          [dir * 160, -46],
+          [dir * 120, 40],
+          [-dir * 150, -40],
+          [dir * 70, -80],
+          [0, -90],
+          [-dir * 90, 60],
+          [0, 80],
+        ];
+        const hit = tries.find(([ox, oy]) => clear(st.x + ox, st.y + oy));
+        exit = hit ? { x: st.x + hit[0], y: st.y + hit[1] } : { x: st.x, y: st.y + 4 };
         if (riftRef.current) {
-          riftRef.current(x, y, false);
+          riftRef.current('b', exit.x, exit.y, true);
         }
-      }, 1100);
-      // 4. A portal of its own opens a little ahead of it, and it flies in.
+      }, 3150);
       later(() => {
-        const ex = Math.max(60, Math.min(W - 60, pos.x + (pos.x > W - 220 ? -150 : 150)));
-        const ey = Math.max(60, Math.min(H - 80, pos.y - 50));
-        exit = { x: ex, y: ey };
-        portalAt(ex, ey, calm);
-      }, 3200);
+        ship.classList.remove('is-lit');
+      }, 3400);
       later(() => {
-        phase = 'leave';
-      }, 3450);
-      later(
-        () => {
-          ship.classList.add('is-in');
-        },
-        calm ? 3600 : 3850,
-      );
-      later(() => {
-        made.filter(n => n.classList.contains('gw-portal') && n !== a).forEach(shut);
-        if (!calm && pulseRef.current && exit) {
-          pulseRef.current(exit.x, exit.y, { v: 260, amp: 5, life: 1.6 });
+        if (phase === 'follow') {
+          go('leave');
         }
-      }, 4200);
+      }, 3600);
       later(() => {
-        phase = 'gone';
         if (raf) {
           cancelAnimationFrame(raf);
           raf = 0;
         }
         made.splice(0).forEach(n => n.remove());
+        if (riftRef.current) {
+          riftRef.current('*', 0, 0, false);
+        }
         open = false;
-      }, 4700);
+      }, 5600);
     };
 
     const onClick = e => {
@@ -228,7 +286,7 @@ const usePortal = ({ rootRef, pulseRef, riftRef }) => {
         }
         made.splice(0).forEach(n => n.remove());
         if (riftRef.current) {
-          riftRef.current(0, 0, false);
+          riftRef.current('*', 0, 0, false);
         }
         open = false;
       }
