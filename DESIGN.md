@@ -222,6 +222,20 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
     - A divider hides while its row is highlighted, so no square line crosses the
       highlight's rounded corners.
 
+27. **The logo is Hull panels, and it is AJ's name. [AJ]** AY sits over USH as five ship
+    plates in one square, with the A in the accent color.
+    - The letters sit on a 28-unit grid: rows of 13, gaps of 2, and the same 1.7 cut on
+      the four outer corners. Redraw on that grid, never by eye.
+    - On a see-through background it uses the ink and accent of the mode it sits on
+      (day accent #c96200). Anywhere the background isn't known, use the navy tile.
+    - Rivets appear only at 250px and up. At 32px and below they turn to specks, and the
+      16px icon is its own cut, set by hand on the pixels. **[Finding]**
+    - The logo says Ayush, so rule 8 covers it: don't set it beside the typed name. The
+      link preview shows the logo in place of the name, centered so square crops keep it.
+    - New artwork gets a new file name (`/og-hull.png`, `/icons/hull-*`), and the old
+      address redirects, because browsers and apps keep a saved picture by its address.
+      **[Finding]**
+
 ### Build notes
 
 - `background-attachment: fixed` with `background-clip: text` does not line up under
