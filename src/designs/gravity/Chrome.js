@@ -78,7 +78,6 @@ export const JumpButton = ({ onOpen, shortcut }) => {
     <button
       type="button"
       className={`gw-jump-open${away ? ' is-away' : ''}`}
-      aria-label="Jump to"
       aria-haspopup="dialog"
       aria-keyshortcuts="Meta+K Control+K"
       onClick={onOpen}>
@@ -94,7 +93,7 @@ export const JumpButton = ({ onOpen, shortcut }) => {
         <circle cx="11" cy="11" r="7" />
         <path d="M20 20l-3.5-3.5" />
       </svg>
-      <span aria-hidden="true">Jump to</span>
+      <span>Jump to</span>
       <kbd aria-hidden="true">{shortcut}</kbd>
     </button>
   );

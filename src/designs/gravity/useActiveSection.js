@@ -64,6 +64,12 @@ const useActiveSection = ids => {
       if (h && Math.abs(window.scrollY - h.y) > 4) {
         held.current = null;
       }
+      if (!held.current && window.location.hash) {
+        // The visitor has moved on, so the address shouldn't still name that section.
+        // Otherwise Back would return to it instead of to where they were.
+        const { pathname, search } = window.location;
+        window.history.replaceState(window.history.state, '', pathname + search);
+      }
       if (!raf) {
         raf = requestAnimationFrame(measure);
       }
@@ -71,10 +77,13 @@ const useActiveSection = ids => {
     const release = () => {
       held.current = null;
     };
-    // Links such as /#resume, and the old /#jobs, count as a jump too.
+    // Links such as /#resume, or the old /#jobs inside Work, count as a jump too.
     const onHash = () => {
-      const id = window.location.hash.slice(1);
-      hold(id === 'jobs' ? 'work' : id);
+      const target = document.getElementById(window.location.hash.slice(1));
+      const section = target && target.closest('section');
+      if (section) {
+        hold(section.id);
+      }
     };
 
     onHash();

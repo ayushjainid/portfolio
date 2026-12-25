@@ -164,6 +164,8 @@
   scroll-margin-top: 16px;
 }
 .gw-hero {
+  /* The photo's corner marks start a little outside it and move in. */
+  overflow-x: clip;
   min-height: 92vh;
   display: flex;
   flex-direction: column;
@@ -370,9 +372,18 @@
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
+/* Items a search can land on */
+.gw-ti,
+.gw-card,
+.gw-list-row,
+.gw-skill,
+.gw-edu > div {
+  scroll-margin-top: 88px;
+}
 .gw-old-anchor {
   display: block;
-  scroll-margin-top: calc(-1 * clamp(56px, 8vw, 116px));
+  /* Lands where the section itself does, with the same space above its heading. */
+  scroll-margin-top: calc(clamp(72px, 10vw, 132px) + 16px);
 }
 .gw-intro {
   margin: 14px 0 0;
@@ -1337,9 +1348,16 @@
   .gw-logo.is-wide {
     width: 80px;
   }
-  .gw-jump-open span,
   .gw-jump-open kbd {
     display: none;
+  }
+  /* Only the icon shows, and screen readers still get the name. */
+  .gw-jump-open span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
   .gw-skill {
     grid-template-columns: 1fr;
