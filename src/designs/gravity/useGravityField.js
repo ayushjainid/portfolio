@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react';
  * and the normal cursor is used. Visitors who ask for more contrast, or use a
  * high-contrast theme, keep their own cursor too.
  */
-const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef }) => {
+const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef, riftRef }) => {
   // The grid color changes with day and night mode, without restarting the field.
   const gridRef = useRef(grid);
   const redrawRef = useRef(null);
@@ -44,6 +44,9 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef }) => {
       on: false,
     };
     const pulses = [];
+    // A rift: a deep, narrow well the hidden portal tears in the grid. It eases open
+    // and closed, and the lines around it heal back into place.
+    const R = { x: 0, y: 0, a: 0, ta: 0 };
     let w = 0;
     let h = 0;
     let dpr = 1;
@@ -87,6 +90,13 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef }) => {
         const f = Math.exp(-(dx * dx + dy * dy) / (2 * s * s)) * dep;
         let px = x + dx * f * 0.42;
         let py = y + dy * f * 0.42 + f * 16;
+        if (R.a > 0.005) {
+          const rx = R.x - x;
+          const ry = R.y - y;
+          const g2 = Math.exp(-(rx * rx + ry * ry) / (2 * 120 * 120)) * R.a;
+          px += rx * g2 * 0.55;
+          py += ry * g2 * 0.55;
+        }
         for (let k = 0; k < pulses.length; k += 1) {
           const p = pulses[k];
           const age = t - p.t0;
@@ -181,6 +191,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef }) => {
         W.x += (W.tx - W.x) * 0.12;
         W.y += (W.ty - W.y) * 0.12;
         W.depth += (W.tdepth - W.depth) * 0.06;
+        R.a += (R.ta - R.a) * (R.ta > R.a ? 0.14 : 0.05);
         for (let k = pulses.length - 1; k >= 0; k -= 1) {
           if (t - pulses[k].t0 > pulses[k].life) {
             pulses.splice(k, 1);
@@ -188,6 +199,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef }) => {
         }
         draw();
         settled =
+          Math.abs(R.ta - R.a) < 0.005 &&
           Math.abs(W.tx - W.x) < 0.5 &&
           Math.abs(W.ty - W.y) < 0.5 &&
           Math.abs(W.tdepth - W.depth) < 0.01;
@@ -370,11 +382,26 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef }) => {
     // when a visitor reaches the contact section.
     if (pulseRef) {
       // eslint-disable-next-line no-param-reassign
-      pulseRef.current = (x, y) => {
+      pulseRef.current = (x, y, o = {}) => {
         if (dead || reduce.matches) {
           return;
         }
-        pulses.push({ x, y, t0: t, v: 300, amp: 9, life: 3 });
+        pulses.push({ x, y, t0: t, v: o.v || 300, amp: o.amp || 9, life: o.life || 3 });
+        lastInput = performance.now();
+        kick();
+      };
+    }
+    if (riftRef) {
+      // eslint-disable-next-line no-param-reassign
+      riftRef.current = (x, y, open) => {
+        if (dead || reduce.matches) {
+          return;
+        }
+        if (open) {
+          R.x = x;
+          R.y = y;
+        }
+        R.ta = open ? 1 : 0;
         lastInput = performance.now();
         kick();
       };
@@ -387,6 +414,10 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef }) => {
       if (pulseRef) {
         // eslint-disable-next-line no-param-reassign
         pulseRef.current = null;
+      }
+      if (riftRef) {
+        // eslint-disable-next-line no-param-reassign
+        riftRef.current = null;
       }
       dead = true;
       clearTimeout(leaveTimer);

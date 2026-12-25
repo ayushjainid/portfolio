@@ -89,7 +89,10 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
 3. **Text hover is the flashlight beam. [AJ]** A soft circle about three lines tall
    that lights the letters under it in the accent color. AJ turned down a gliding pool
    of light behind the text and the grid lighting up around it, so don't bring those
-   back.
+   back. In day mode the orange and the ink are both dark, so the beam also lays a
+   soft warm light (18% accent) behind the lit letters and uses the deeper orange
+   (`--acc-hi`, 5:1 on that light). Check that lit words stand apart from the words
+   around them in both modes, not only that they pass contrast. **[AJ]**
 
 ### Layout and content
 
@@ -121,7 +124,10 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
 14. **Text meets WCAG AA**: 4.5:1 for body text, including placeholders and faint
     names. Use the tokens; no raw colors, and theme the scrollbar. **[Finding]**
 15. **Works on Mac and iPhone. [AJ]** Hover-only effects are off on touch, and nothing
-    depends on hover to be usable.
+    depends on hover to be usable. Every new feature gets a touch version or a stated
+    phone fallback: a tap starts what hover starts (photo scan), what follows the
+    cursor sits beside the tap instead (portal ship), and the flashlight beam is
+    mouse only. Test at 390px with touch in night and day mode. **[AJ]**
 16. **Keyboard works everywhere**: the selected row in Jump to stays in view, focus
     rings show, and an empty search is announced to screen readers. **[Finding]**
 17. **Respect the visitor's settings**: the custom pointer steps aside for high
@@ -142,6 +148,19 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
     self-hosted. **[Finding]**
 22. **Delight comes before optimize** when both are asked for, so the speed check
     covers the finished work. **[AJ]**
+23. **The hidden portal stays hidden and subtle. [AJ]** Three quick clicks or taps
+    (within 450ms and 48px) on empty grid send an orange wave out, open a portal, and
+    a second ship with its light shining down flies beside the cursor, then leaves
+    through its own portal. It uses the theme orange, no new color. It never opens
+    from links, buttons, pictures, cards, the side tab or any text, a click that
+    selects text cancels it, the visitor's own pointer is never moved, the grid heals
+    afterwards, it can happen again, Escape closes it, and Reduce Motion gets a fade
+    with no wave or flight. Its parts are made only when it opens, so it costs nothing
+    on load. **[AJ]**
+24. **Hidden features never fire by accident.** A gesture that triggers something must
+    not overlap a normal one: triple click selects text, double tap zooms on a phone
+    (`touch-action: manipulation` on the page), and scrolling is a swipe. Test each
+    normal gesture to confirm it does nothing. **[Finding]**
 
 ### Build notes
 

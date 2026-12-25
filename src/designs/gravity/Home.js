@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { StaticImage } from 'gatsby-plugin-image';
 import data from './data';
 import useBeam from './useSpotlight';
+import usePortal from './usePortal';
 import useGravityField from './useGravityField';
 import useActiveSection from './useActiveSection';
 import GravityHead from './GravityHead';
@@ -203,7 +204,9 @@ const GravityHome = () => {
     };
   }, []);
   const pulseRef = useRef(null);
-  useGravityField({ rootRef, canvasRef, astroRef, grid: GRIDS[theme], pulseRef });
+  const riftRef = useRef(null);
+  useGravityField({ rootRef, canvasRef, astroRef, grid: GRIDS[theme], pulseRef, riftRef });
+  usePortal({ rootRef, pulseRef, riftRef });
 
   // Reaching Get in touch sends one slow ripple through the grid, once per visit,
   // like a signal arriving.
