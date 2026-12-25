@@ -7,8 +7,10 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const key='gw-theme';
 async function open(w,h,{touch,old,theme}){
   localStorage.setItem(key,theme);
-  const f=document.createElement('iframe');f.width=w;f.height=h;f.style.flex='none';f.src='/';box.append(f);
-  await new Promise(r=>{f.onload=r});await sleep(1800);
+  const f=document.createElement('iframe');f.width=w;f.height=h;f.style.flex='none';box.append(f);
+  const html=await (await fetch('/')).text();
+  const w0=f.contentWindow;f.contentDocument.open();w0.history.replaceState(null,'','/');f.contentDocument.write(html);f.contentDocument.close();
+  await sleep(4000);
   const d=f.contentDocument;
   const walk=(list,parent)=>{for(let i=list.length-1;i>=0;i--){const r=list[i];if(r.media){let t=r.media.mediaText;
     if(old&&/hover: none/.test(t)&&/pointer: coarse/.test(t)&&r.cssText.includes('.gw-pl b')&&/display: none/.test(r.cssText)){parent.deleteRule(i);continue;}
