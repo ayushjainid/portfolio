@@ -147,33 +147,59 @@ const GravityHome = () => {
 
   const [theme, toggleTheme] = useTheme();
 
-  // The scan sweeps the photo again each time it scrolls back into view.
+  // The scan sweeps the photo when the page loads, again each time the photo
+  // scrolls back into view, and whenever someone hovers or taps on it.
   const photoRef = useRef(null);
   useEffect(() => {
     const el = photoRef.current;
-    if (!el || !('IntersectionObserver' in window)) {
+    if (!el) {
       return undefined;
     }
     let seen = false;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) {
-          return;
-        }
-        if (seen) {
-          el.classList.remove('is-scanning');
-          // Reading the width restarts the CSS animation on the next class change.
-          // eslint-disable-next-line no-unused-expressions
-          el.offsetWidth;
-          el.classList.add('is-again');
-        }
-        el.classList.add('is-scanning');
-        seen = true;
-      },
-      { threshold: 0.6 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    let running = false;
+    const scan = () => {
+      if (running) {
+        return;
+      }
+      running = true;
+      if (seen) {
+        el.classList.remove('is-scanning');
+        // Reading the width lets the CSS animation start again on the next class change.
+        // eslint-disable-next-line no-unused-expressions
+        el.offsetWidth;
+        el.classList.add('is-again');
+      }
+      el.classList.add('is-scanning');
+      seen = true;
+    };
+    const done = e => {
+      if (e.animationName === 'gwScan') {
+        running = false;
+      }
+    };
+    el.addEventListener('animationend', done);
+    el.addEventListener('pointerenter', scan);
+    let io;
+    if ('IntersectionObserver' in window) {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            scan();
+          }
+        },
+        { threshold: 0.6 },
+      );
+      io.observe(el);
+    } else {
+      scan();
+    }
+    return () => {
+      el.removeEventListener('animationend', done);
+      el.removeEventListener('pointerenter', scan);
+      if (io) {
+        io.disconnect();
+      }
+    };
   }, []);
   useGravityField({ rootRef, canvasRef, astroRef, grid: GRIDS[theme] });
 
