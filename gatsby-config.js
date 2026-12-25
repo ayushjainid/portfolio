@@ -11,7 +11,7 @@ module.exports = {
     description:
       'Senior software engineer with 6+ years across GenAI, backend and data engineering, specializing in LLM apps with evals, event-driven APIs and big data processing. Currently a Senior Software Engineer at Walmart Global Tech.',
     siteUrl: 'https://www.ayushjain.dev', // No trailing slash allowed!
-    image: classic ? '/og-classic.png' : '/og.png', // Files in the 'static' folder
+    image: classic ? '/og-classic.png' : '/og-hull.png', // Files in the 'static' folder
     twitterUsername: '@ayushjainid',
   },
   plugins: [
@@ -31,7 +31,17 @@ module.exports = {
         background_color: classic ? config.colors.darkNavy : '#0b1020',
         theme_color: classic ? config.colors.navy : '#0b1020',
         display: 'minimal-ui',
-        icon: 'src/images/logo.png',
+        // Files in the 'static' folder. The tab and iPhone icons are linked in head.js.
+        icons: [
+          { src: '/icons/hull-192.png', sizes: '192x192', type: 'image/png' },
+          { src: '/icons/hull-512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: '/icons/hull-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
       },
     },
     {
