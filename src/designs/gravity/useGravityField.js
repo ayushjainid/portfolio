@@ -344,7 +344,9 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef, riftRef
       kick();
     };
     const setTarget = target => {
-      const el = target && target.closest ? target.closest('a, button') : null;
+      // The top-right buttons count as one target, so the small gap between them doesn't
+      // switch the disc back and forth.
+      const el = target && target.closest ? target.closest('a, button, .gw-tools') : null;
       if (el) {
         clearTimeout(leaveTimer);
         leaveTimer = 0;

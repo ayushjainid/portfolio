@@ -81,17 +81,28 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
    button, link, tab, card, tag and hover target, including runs of neighbouring items,
    and scroll the page with the pointer resting over them. Nothing may flicker, jump or
    switch back and forth: not the custom cursor, not a hover state, not a highlight.
-   - Neighbouring hover targets must touch, with no dead gaps between them, or the
-     state must hold for a moment (about 140ms) after the pointer leaves. **[Finding]**
-     The side tab's names had gaps, so the disc flicked between its two looks.
+   - Check it frame by frame, not from stills or a count of state changes. In every
+     frame, log the disc's distance from the real pointer, and the box of the button and
+     its icon. The disc stays within 3px and the boxes don't move at all. Use uneven,
+     hand-like movement: enter from each edge, rest, drift, cross to the neighbour,
+     trace the edge, scroll and click. **[Finding]** Stills and state counts passed the
+     top-right buttons twice while AJ could see them jitter.
+   - Neighbouring hover targets must touch, with no dead gaps between them, count as one
+     target for the disc, or hold the state for a moment (about 140ms) after the pointer
+     leaves. **[Finding]** The side tab's names and the top-right buttons had gaps, so
+     the disc flicked between its two looks.
    - A hover effect must never move or resize its own hit area. Move a child, such as
      an arrow icon, instead. **[Finding]**
    - When the page scrolls under a still pointer, keep what the pointer is over unless
      the element under it really changed. Don't rebuild effects on every scroll event.
      **[Finding]** The text beam blinked while scrolling until it stopped rebuilding.
-2. **The disc pointer stays visible over links. [AJ]** Over a link it turns
-   see-through and the link itself is highlighted; it never hides the word it points
-   at. Keep it in the accent color.
+2. **The disc pointer stays visible over links, and never leaves the real pointer.
+   [AJ]** Over a link it turns see-through (36% opacity, no lights) and level, and the
+   link itself is highlighted, so the word or icon under it stays readable. Only its
+   opacity and color change: no slide, no resize, no bob. Keep it in the accent color,
+   or dark on a solid orange button. **[Finding]** It used to slide 25px down and right
+   over links, so it hopped each time the pointer crossed an edge, and on a 44px button
+   it sat outside the button that was lit.
 3. **Text hover is the flashlight beam. [AJ]** A soft circle about three lines tall
    that lights the letters under it in the accent color. AJ turned down a gliding pool
    of light behind the text and the grid lighting up around it, so don't bring those

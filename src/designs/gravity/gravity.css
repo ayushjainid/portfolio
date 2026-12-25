@@ -1665,26 +1665,23 @@
 }
 .gw-disc-lights {
   fill: var(--onacc);
+  transition: opacity 160ms ease-out;
 }
-/* Over a link the disc turns see-through and drops below and right of the point, so
-   the word being pointed at stays readable. */
+/* Over a link the disc stays exactly at the pointer and turns faint and level, so the
+   word or icon under it stays readable. It must not slide aside or shrink: that made it
+   hop at every edge, and hang outside a small button while the button was lit. */
 .gw[data-link='1'] .gw-disc,
 .gw[data-link='solid'] .gw-disc {
-  opacity: 0.5;
-  transform: translate(15px, 20px) rotate(var(--tilt, 0deg)) scale(0.8);
+  opacity: 0.36;
+  transform: none;
 }
-/* On a solid orange button the disc goes dark, with a pale edge for when it hangs
-   over the page behind. */
+.gw[data-link='1'] .gw-disc-lights,
+.gw[data-link='solid'] .gw-disc-lights {
+  opacity: 0;
+}
+/* On a solid orange button the disc goes dark. */
 .gw[data-link='solid'] .gw-disc {
   color: var(--onacc);
-  opacity: 0.85;
-}
-.gw[data-link='solid'] .gw-disc ellipse {
-  stroke: var(--ink);
-  stroke-width: 1;
-}
-.gw[data-link='solid'] .gw-disc-lights {
-  fill: var(--acc);
 }
 .gw-disc svg {
   display: block;
@@ -1692,6 +1689,10 @@
 }
 .gw[data-cursor='astro'] .gw-disc svg {
   animation: gwHover 2.4s ease-in-out infinite alternate;
+}
+.gw[data-link='1'] .gw-disc svg,
+.gw[data-link='solid'] .gw-disc svg {
+  animation-play-state: paused;
 }
 @keyframes gwHover {
   from {
