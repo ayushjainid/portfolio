@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { ThemeToggle } from './Theme';
+import { Disc } from './icons';
 
 /**
  * The planet rail: one planet per section, on the left. Wide screens name every
@@ -20,6 +21,10 @@ export const Rail = ({ sections, active, onJump }) => {
     return () => clearTimeout(t);
   }, [active]);
 
+  // Jumping to a section sends a small ship along the tab, from where you are to
+  // where you're going, before the page scrolls there.
+  const [flight, setFlight] = useState(null);
+
   return (
     <nav className="gw-rail" aria-label="Sections">
       <span
@@ -27,6 +32,20 @@ export const Rail = ({ sections, active, onJump }) => {
         aria-hidden="true"
         style={{ transform: `translateY(${active * 44}px)` }}
       />
+      {flight && (
+        <span
+          key={flight.n}
+          className="gw-rail-ship"
+          aria-hidden="true"
+          style={{
+            '--from': `${flight.from * 44}px`,
+            '--to': `${flight.to * 44}px`,
+            animationDuration: `${520 + Math.abs(flight.to - flight.from) * 70}ms`,
+          }}
+          onAnimationEnd={() => setFlight(null)}>
+          <Disc />
+        </span>
+      )}
       {sections.map((s, k) => (
         <a
           key={s.id}
@@ -36,6 +55,9 @@ export const Rail = ({ sections, active, onJump }) => {
           aria-current={k === active ? 'true' : undefined}
           onClick={e => {
             e.preventDefault();
+            if (k !== active && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+              setFlight({ from: active, to: k, n: Date.now() });
+            }
             onJump(s.id);
           }}>
           <i aria-hidden="true" />
@@ -60,13 +82,15 @@ Rail.propTypes = {
 export const JumpButton = ({ onOpen, shortcut, theme, onTheme }) => {
   const [away, setAway] = useState(false);
   useEffect(() => {
+    // It only changes after 32px of scrolling one way, so small back-and-forth
+    // movements from a trackpad don't make it bob in and out.
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
       if (y < 80) {
         setAway(false);
         last = y;
-      } else if (Math.abs(y - last) > 6) {
+      } else if (Math.abs(y - last) > 32) {
         setAway(y > last);
         last = y;
       }

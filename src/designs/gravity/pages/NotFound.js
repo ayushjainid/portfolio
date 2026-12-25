@@ -29,10 +29,10 @@ const NotFound = () => (
           <path d="M-4 -2.4a4 4 0 0 1 8 0" fill="var(--acc)" />
         </g>
       </svg>
-      <p className="gw-eyebrow">404 · Signal lost</p>
       <h1>This page isn’t here</h1>
       <p className="gw-intro">
-        The address may be old or mistyped. These should get you where you were going.
+        The signal for this address is lost: it may be old or mistyped. These should get you where
+        you were going.
       </p>
     </header>
     <div className="gw-ctas">

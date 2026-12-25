@@ -9,7 +9,7 @@ import { useEffect, useRef } from 'react';
  * and the normal cursor is used. Visitors who ask for more contrast, or use a
  * high-contrast theme, keep their own cursor too.
  */
-const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
+const useGravityField = ({ rootRef, canvasRef, astroRef, grid, pulseRef }) => {
   // The grid color changes with day and night mode, without restarting the field.
   const gridRef = useRef(grid);
   const redrawRef = useRef(null);
@@ -93,9 +93,9 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
           const ex = x - p.x;
           const ey = y - p.y;
           const d = Math.hypot(ex, ey) || 1;
-          const ph = d - age * 520;
+          const ph = d - age * p.v;
           if (ph < 90 && ph > -90) {
-            const A = Math.cos(((ph / 90) * Math.PI) / 2) * 6 * (1 - age / 1.4);
+            const A = Math.cos(((ph / 90) * Math.PI) / 2) * p.amp * (1 - age / p.life);
             px += (ex / d) * A;
             py += (ey / d) * A;
           }
@@ -181,8 +181,10 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
         W.x += (W.tx - W.x) * 0.12;
         W.y += (W.ty - W.y) * 0.12;
         W.depth += (W.tdepth - W.depth) * 0.06;
-        while (pulses.length && t - pulses[0].t0 > 1.4) {
-          pulses.shift();
+        for (let k = pulses.length - 1; k >= 0; k -= 1) {
+          if (t - pulses[k].t0 > pulses[k].life) {
+            pulses.splice(k, 1);
+          }
         }
         draw();
         settled =
@@ -264,7 +266,7 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
     };
     const onDown = e => {
       lastInput = performance.now();
-      pulses.push({ x: e.clientX, y: e.clientY, t0: t });
+      pulses.push({ x: e.clientX, y: e.clientY, t0: t, v: 520, amp: 6, life: 1.4 });
       if (pulses.length > 4) {
         pulses.shift();
       }
@@ -364,10 +366,28 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
       window.addEventListener('load', whenIdle, { once: true });
     }
 
+    // Lets the page send a slow, wide ripple through the grid from a point, such as
+    // when a visitor reaches the contact section.
+    if (pulseRef) {
+      // eslint-disable-next-line no-param-reassign
+      pulseRef.current = (x, y) => {
+        if (dead || reduce.matches) {
+          return;
+        }
+        pulses.push({ x, y, t0: t, v: 300, amp: 9, life: 3 });
+        lastInput = performance.now();
+        kick();
+      };
+    }
+
     redrawRef.current = draw;
 
     return () => {
       redrawRef.current = null;
+      if (pulseRef) {
+        // eslint-disable-next-line no-param-reassign
+        pulseRef.current = null;
+      }
       dead = true;
       clearTimeout(leaveTimer);
       window.removeEventListener('load', whenIdle);

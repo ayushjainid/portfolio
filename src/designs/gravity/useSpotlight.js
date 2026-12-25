@@ -82,10 +82,12 @@ const useBeam = rootRef => {
       aim();
     };
     const onLeave = () => clear();
+    // While scrolling, keep the beam's copy if the pointer is still over the same
+    // text and only move the light, so the beam never blinks off and on.
     const onScroll = () => {
       if (px > -999) {
-        clear();
         light(findText(document.elementFromPoint(px, py), main));
+        aim();
       }
     };
     const onResize = () => clear();

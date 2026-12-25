@@ -202,7 +202,29 @@ const GravityHome = () => {
       }
     };
   }, []);
-  useGravityField({ rootRef, canvasRef, astroRef, grid: GRIDS[theme] });
+  const pulseRef = useRef(null);
+  useGravityField({ rootRef, canvasRef, astroRef, grid: GRIDS[theme], pulseRef });
+
+  // Reaching Get in touch sends one slow ripple through the grid, once per visit,
+  // like a signal arriving.
+  useEffect(() => {
+    const el = document.getElementById('gw-h-contact');
+    if (!el || !('IntersectionObserver' in window)) {
+      return undefined;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && pulseRef.current) {
+          const r = el.getBoundingClientRect();
+          pulseRef.current(r.left + r.width / 2, r.top + r.height / 2);
+          io.disconnect();
+        }
+      },
+      { threshold: 1 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   useBeam(rootRef);
 
   // For the engineers who open the console: how the grid works, and a way to say hi.
