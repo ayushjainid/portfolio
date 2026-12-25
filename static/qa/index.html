@@ -4,13 +4,16 @@
 <script>
 const out=document.getElementById('out');out.textContent='';
 const log=(ok,name,info='')=>{out.textContent+=`${ok===null?'INFO':ok?'PASS':'FAIL'} ${name} ${typeof info==='string'?info:JSON.stringify(info)}\n`};
-let sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const W=new Worker(URL.createObjectURL(new Blob(["onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])"])));const wait_=new Map();let wid=0;W.onmessage=e=>{wait_.get(e.data)();wait_.delete(e.data)};
+const sleep=ms=>new Promise(r=>{wait_.set(++wid,r);W.postMessage([wid,ms])});
 const errs=[];
-let pop=null;
-async function open_(url,w,h,wait=900){if(pop&&!pop.closed)pop.close();
-  pop=window.open(url,'_blank',`popup=1,width=${w},height=${h},left=0,top=0`);if(!pop)throw new Error('popup blocked');const win=pop;sleep=ms=>new Promise(r=>win.setTimeout(r,ms));
-  for(let i=0;i<4000;i++){await new Promise(r=>setTimeout(r,4));try{if(win.location.href!=='about:blank'){const o=win.console.error;win.console.error=(...a)=>{errs.push(url+': '+a.join(' ').slice(0,160))};win.addEventListener('error',e=>errs.push(url+': '+e.message));break}}catch(e){}}
-  if(win.document.readyState!=='complete')await new Promise(r=>win.addEventListener('load',r));await sleep(wait);
+let pop=null,num=0;
+async function open_(url,w,h,wait=900){num++;const u=url.includes('#')?url.replace('#','?n='+num+'#'):url+'?n='+num;
+  if(!pop||pop.closed){pop=window.open('/robots.txt','_blank',`popup=1,width=${w},height=${h},left=0,top=0`);if(!pop)throw new Error('popup blocked');await sleep(700)}
+  for(let k=0;k<4;k++){const dw=w-pop.innerWidth,dh=h-pop.innerHeight;if(!dw&&!dh)break;pop.resizeBy(dw,dh);await sleep(120)}
+  const win=pop;win.location.href=u;
+  for(let i=0;i<4000;i++){await sleep(3);try{if(win.location.search==='?n='+num&&win.document){const o=win.console.error;win.console.error=(...a)=>{errs.push(url+': '+a.join(' ').slice(0,160))};win.addEventListener('error',e=>errs.push(url+': '+e.message));break}}catch(e){}}
+  for(let i=0;i<2000&&win.document.readyState!=='complete';i++)await sleep(10);await sleep(wait);
   if(Math.abs(win.innerWidth-w)>1||Math.abs(win.innerHeight-h)>1){sizes[w+'x'+h]=win.innerWidth+'x'+win.innerHeight}
   return {win,doc:win.document}}
 const sizes={};
@@ -52,7 +55,7 @@ async layout(){const pages=['/','/pensieve/','/pensieve/icg-case-study/','/pensi
 async home(){const{win,doc}=await open_('/',1440,900,1500);log(doc.querySelector('h1').textContent==='Ayush Jain','A13 h1',doc.querySelector('h1').textContent);const src=await(await fetch('/')).text();const D=new DOMParser().parseFromString(src,'text/html');log((D.body.textContent.match(/I build LLM apps that hold up in production\./g)||[]).length===1,'A13 tagline once in source');log(D.querySelectorAll('meta[name=theme-color]').length===1&&D.querySelector('meta[name=theme-color]').content==='#0b1020','A10 one theme-color',D.querySelector('meta[name=theme-color]').content);log(doc.querySelectorAll('meta[name=theme-color]').length===1,'A10 one after load');
   const im=await createImageBitmap(await(await fetch('/og.png')).blob());log(im.width===1200&&im.height===630,'A10 C15 og.png',[im.width,im.height]);
   const res=win.performance.getEntriesByType('resource').map(r=>r.name);log(!res.some(n=>/googleapis|gstatic/.test(n)),'A16 no Google Fonts requests',res.filter(n=>/woff/.test(n)).map(n=>n.split('/').pop().slice(0,14)));
-  await new Promise(r=>{let v=0;try{new win.PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)v+=e.value}).observe({type:'layout-shift',buffered:true})}catch(e){v=e.message}setTimeout(()=>{log(v<.02,'A16 layout shift on load',String(v));r()},300)});
+  await new Promise(r=>{let v=0;try{new win.PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)v+=e.value}).observe({type:'layout-shift',buffered:true})}catch(e){v=e.message}sleep(300).then(()=>{log(v<.02,'A16 layout shift on load',String(v));r()})});
   const hs=[...doc.querySelectorAll('main h2')].map(h=>[h.textContent,win.getComputedStyle(h).fontSize]);log(new Set(hs.map(h=>h[1])).size===1,'C6 heading sizes',hs);
   log((doc.body.innerText.match(/360\+/g)||[]).length<=2,'C18 360+ count',(doc.body.innerText.match(/360\+/g)||[]).length);
   const bad=[],names={};for(const a of doc.querySelectorAll('main a,footer a')){const h=a.getAttribute('href'),e=/^https?:/.test(h),m=/^mailto/.test(h),out=!!a.querySelector('.is-out'),arr=!!a.querySelector('.gw-arrow');if(e!==out||(m&&arr))bad.push(h);if(e&&!/opens in a new tab/.test(a.textContent))bad.push('notab '+h);const n=(a.getAttribute('aria-label')||a.textContent).replace(/\s+/g,' ').trim();(names[n]=names[n]||new Set()).add(h)}log(!bad.length,'C16 A19 arrows and new-tab notes',bad);log(!Object.values(names).some(s=>s.size>1),'A19 no two links share a name',Object.keys(names));
