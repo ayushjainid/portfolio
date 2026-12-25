@@ -236,7 +236,8 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
       link preview shows the logo in place of the name, centered so square crops keep it.
     - New artwork gets a new file name (`/og-ayush.png`, `/icons/hull-*`), and the old
       address redirects, because browsers and apps keep a saved picture by its address.
-      **[Finding]**
+      Force the redirect (`301!`): Netlify's build cache keeps serving a deleted file, and
+      a plain redirect never fires while the file exists. **[Finding]**
 
 ### Build notes
 
