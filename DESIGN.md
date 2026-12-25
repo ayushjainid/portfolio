@@ -11,7 +11,11 @@ colors:
   day-ink: '#141a2e'
   day-muted: '#525b74'
   day-accent: '#a8520c'
+  day-accent-deep: '#8c4409'
   day-panel: '#ffffff'
+  day-panel-hover: '#fffaf3'
+  day-quiet-mark: '#7d8294'
+  day-planet: '#e6e1d5'
   day-beam: '#b8500a'
   day-beam-large: '#c96200'
 typography:
@@ -169,6 +173,22 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
     not overlap a normal one: triple click selects text, double tap zooms on a phone
     (`touch-action: manipulation` on the page), and scrolling is a swipe. Test each
     normal gesture to confirm it does nothing. **[Finding]**
+
+25. **Day mode is tuned on its own, not flipped from night.** Pale text keeps its
+    contrast when faded over navy; ink on paper loses it much faster. **[Finding]**
+    - Measure text on what is really behind it, hover tint included, and after any
+      `opacity`. Link text on the tint uses `--acc-hi` (5.8:1); names in the side tab
+      stay at 0.9 opacity or more (4.8:1).
+    - Lines: `--line2` for dividers and cards (1.45:1, a step above the grid's 1.2:1),
+      `--line-strong` for the edge of outlined buttons (2:1), and `--bar` or `--dot`
+      (3.4:1) for the scrollbar and the side tab's dots.
+    - Hover on a white card warms it slightly and turns its edge orange; it doesn't fill
+      the card with beige. Keep every hover tint light (9% orange), and let it reach
+      sideways only, never into the line of text above.
+    - Anything that sits on the grid and holds a label is filled, so no grid line runs
+      through the words.
+    - The phone browser's own bars follow the page color (`theme-color` in
+      `GravityHead.js`), so a paper page never sits under a navy bar.
 
 ### Build notes
 
