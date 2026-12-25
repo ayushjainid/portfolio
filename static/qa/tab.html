@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Side tab check</title>
+<style>body{margin:0;font:13px/1.4 monospace;background:#ddd;color:#111}iframe{border:0;display:block;background:#fff}#o{white-space:pre;padding:8px}</style>
+<div id="f" style="display:flex;gap:16px"></div><div id="o">running</div>
+<script>
+const q=new URLSearchParams(location.search);const out=document.getElementById('o');const box=document.getElementById('f');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const key='gw-theme';
+async function open(w,h,{touch,old,theme}){
+  localStorage.setItem(key,theme);
+  const f=document.createElement('iframe');f.width=w;f.height=h;f.style.flex='none';f.src='/';box.append(f);
+  await new Promise(r=>{f.onload=r});await sleep(1800);
+  const d=f.contentDocument;
+  const walk=(list,parent)=>{for(let i=list.length-1;i>=0;i--){const r=list[i];if(r.media){let t=r.media.mediaText;
+    if(old&&/hover: none/.test(t)&&/pointer: coarse/.test(t)&&r.cssText.includes('.gw-pl b')&&/display: none/.test(r.cssText)){parent.deleteRule(i);continue;}
+    if(touch){r.media.mediaText=t.replace(/\(hover: none\)/g,'(min-width: 0px)').replace(/\(pointer: coarse\)/g,'(min-width: 0px)').replace(/\(hover: hover\)/g,'(max-width: 0px)').replace(/\(pointer: fine\)/g,'(max-width: 0px)');}}
+    if(r.cssRules&&r.cssRules.length)walk(r.cssRules,r);}};
+  for(const s of d.styleSheets){try{walk(s.cssRules,s)}catch(e){}}
+  return f;
+}
+const names=f=>{const w=f.contentWindow;return [...f.contentDocument.querySelectorAll('.gw-pl b')].filter(b=>{const c=w.getComputedStyle(b);return c.display!=='none'&&+c.opacity>0.02&&b.getClientRects().length&&w.getComputedStyle(b.closest('.gw-rail')).display!=='none'}).length};
+async function run(w,h,o){
+  const f=await open(w,h,o);const w2=f.contentWindow,d=f.contentDocument;
+  let max=0,frames=0,hit=0,on=true;
+  const tick=()=>{if(!on)return;const n=names(f);frames++;if(n){hit++;max=Math.max(max,n)}w2.requestAnimationFrame(tick)};w2.requestAnimationFrame(tick);
+  const end=d.documentElement.scrollHeight;const seen=new Set();
+  for(let y=0;y<end;y+=h*0.6){w2.scrollTo({top:y,behavior:'instant'});await sleep(350);const a=d.querySelector('.gw-pl.is-on');seen.add(a&&a.getAttribute('aria-label'));}
+  const sHit=hit;
+  let jumps=0,ring=0;
+  for(const a of d.querySelectorAll('.gw-pl')){a.click();await sleep(1100);const s=d.querySelector(a.getAttribute('href'));if(a.classList.contains('is-on'))jumps++;}
+  const g=d.querySelector('.gw-rail');const vis=w2.getComputedStyle(g).display!=='none';
+  const dots=vis?[...d.querySelectorAll('.gw-pl')].map(a=>a.getBoundingClientRect()):[];
+  const main=d.querySelector('.gw-main');
+  on=false;
+  const res={size:w+'x'+h,theme:d.documentElement.dataset.theme||'?',touch:!!o.touch,old:!!o.old,frames,framesWithNames:hit,whileScrolling:sHit,maxNames:max,sectionsSeen:seen.size,tab:vis,dotBox:dots[0]?Math.round(dots[0].width)+'x'+Math.round(dots[0].height):'-',dotRight:dots[0]?Math.round(dots[0].right):'-',textLeft:Math.round(main.getBoundingClientRect().left+parseFloat(w2.getComputedStyle(main).paddingLeft)),jumps,labels:[...d.querySelectorAll('.gw-pl')].every(a=>a.getAttribute('aria-label')),overflowX:d.documentElement.scrollWidth>w};
+  f.remove();return res;
+}
+(async()=>{
+  if(q.get('mode')==='shot'){ // stills: old beside new, at the moment a section changes
+    const w=+q.get('w'),h=+q.get('h'),theme=q.get('theme')||'dark',id=q.get('id')||'work';
+    const fs=[];for(const old of [true,false])fs.push(await open(w,h,{touch:true,old,theme}));
+    out.textContent='ready';
+    const go=async()=>{for(const f of fs){f.contentWindow.scrollTo({top:0,behavior:'instant'})}await sleep(1700);
+      for(const f of fs){const s=f.contentDocument.getElementById(id);f.contentWindow.scrollTo({top:s.getBoundingClientRect().top+f.contentWindow.scrollY+(+q.get('dy')||0),behavior:'instant'})}
+      await sleep(400);for(const f of fs){const p=f.contentDocument.querySelector('.gw-pl.is-on');}
+    };
+    await go();
+    if(q.get('hold')){for(const f of fs){const st=f.contentDocument.createElement('style');st.textContent='.gw-pl.is-on b{opacity:1!important}';f.contentDocument.head.append(st)}}
+    out.textContent='shown';return;
+  }
+  const sizes=(q.get('sizes')||'390x844,375x667,430x932,844x390,932x430,956x440,820x1180,1100x800').split(',').map(s=>s.split('x').map(Number));
+  const rows=[];
+  for(const [w,h] of sizes){rows.push(await run(w,h,{touch:q.get('touch')!=='0',old:q.get('old')==='1',theme:q.get('theme')||'dark'}));out.textContent=rows.map(r=>JSON.stringify(r)).join('\n');}
+  out.textContent+='\nDONE';
+})().catch(e=>{out.textContent+='\nERR '+e.stack});
+</script>
