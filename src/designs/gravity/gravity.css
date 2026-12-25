@@ -130,6 +130,16 @@
 .gw-theme:active svg {
   transform: rotate(-30deg) scale(0.9);
 }
+/* Switching themes, the new sun or moon swings into place like a body in orbit. */
+.gw-theme-icon {
+  animation: gwOrbit 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes gwOrbit {
+  from {
+    opacity: 0.01;
+    transform: rotate(-120deg) scale(0.55);
+  }
+}
 /* The page eases between themes instead of snapping. */
 .gw-html.gw-theming,
 .gw-html.gw-theming * {
@@ -480,6 +490,48 @@
 }
 .gw-mail {
   overflow-wrap: anywhere;
+}
+.gw-copied-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--acc);
+  animation: gwPop 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gw-copied-ok svg {
+  stroke-dasharray: 24;
+  animation: gwTick 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+@keyframes gwTick {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+/* 404: a small lost ship drifts in a slow orbit around a planet. */
+.gw-lost {
+  display: block;
+  margin-bottom: 18px;
+  color: var(--ink);
+}
+.gw-lost-ship {
+  offset-path: path('M 8 54 A 58 18 0 1 0 124 54 A 58 18 0 1 0 8 54');
+  offset-rotate: 0deg;
+  animation: gwDrift 14s linear infinite;
+}
+@keyframes gwDrift {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+.gw-eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--acc);
 }
 .gw-muted {
   margin: 0;

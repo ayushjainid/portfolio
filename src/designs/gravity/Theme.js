@@ -46,6 +46,8 @@ export const ThemeToggle = ({ theme, onToggle }) => {
       title={toDay ? 'Day mode' : 'Night mode'}>
       {toDay ? (
         <svg
+          key="sun"
+          className="gw-theme-icon"
           aria-hidden="true"
           width="18"
           height="18"
@@ -59,6 +61,8 @@ export const ThemeToggle = ({ theme, onToggle }) => {
         </svg>
       ) : (
         <svg
+          key="moon"
+          className="gw-theme-icon"
           aria-hidden="true"
           width="18"
           height="18"

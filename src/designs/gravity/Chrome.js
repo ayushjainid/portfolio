@@ -132,7 +132,25 @@ export const CopyAddress = ({ address }) => {
         Copy address
       </button>
       <span className="gw-copied" role="status">
-        {note}
+        {note === 'Copied' ? (
+          <span className="gw-copied-ok" key={Date.now()}>
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            Copied. Talk soon.
+          </span>
+        ) : (
+          note
+        )}
       </span>
     </>
   );

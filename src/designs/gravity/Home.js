@@ -205,6 +205,25 @@ const GravityHome = () => {
   useGravityField({ rootRef, canvasRef, astroRef, grid: GRIDS[theme] });
   useBeam(rootRef);
 
+  // For the engineers who open the console: how the grid works, and a way to say hi.
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('gw-hello')) {
+        return;
+      }
+      sessionStorage.setItem('gw-hello', '1');
+    } catch (err) {
+      return;
+    }
+    // eslint-disable-next-line no-console
+    console.log(
+      '%cHi there.%c The grid is a 2D canvas, bent by a soft gravity well that follows your cursor. If you build things like this, I’d like to hear from you: %s',
+      'font: 600 14px system-ui; color: #f2a65a',
+      'font: 13px system-ui',
+      data.email,
+    );
+  }, []);
+
   useEffect(() => {
     setNow(new Date());
     const platform =
