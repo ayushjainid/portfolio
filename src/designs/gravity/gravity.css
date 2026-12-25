@@ -1319,6 +1319,14 @@
     color: var(--ink);
   }
 }
+/* Phones, upright or on their side, and touch tablets: the text starts right beside the
+   tab, so a name would sit on top of it. Only the dots show. Each link keeps its name
+   for screen readers, and Jump to lists every section by name. */
+@media (max-width: 640px), (max-width: 1100px) and (hover: none) and (pointer: coarse) {
+  .gw-pl b {
+    display: none;
+  }
+}
 
 /* Jump dialog (Cmd+K) */
 .gw-jump-open {

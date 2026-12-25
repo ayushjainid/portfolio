@@ -5,8 +5,9 @@ import { Disc } from './icons';
 
 /**
  * The planet rail: one planet per section, on the left. Wide screens name every
- * section. Narrow ones name the current section for a moment when it changes, and any
- * planet that is hovered, focused or touched.
+ * section. Narrow windows with a mouse name the current section for a moment when it
+ * changes, and any planet that is hovered or focused. Phones and touch tablets show
+ * only the planets, because a name there would cover the text (see gravity.css).
  */
 export const Rail = ({ sections, active, onJump }) => {
   const [peek, setPeek] = useState(-1);
