@@ -122,6 +122,10 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
 4. **The middle column is the focus. [AJ]** The left tab stays minimal: small dots,
    section names shown subtly, the current one highlighted, and every name and dot
    jumps to its section.
+   - **On phones only the dots show, never the names. [AJ]** The text starts right
+     beside the tab there, so a name covers it, even for a moment. Touch tablets up to
+     1100px wide follow the same rule. The current dot keeps its ring, each link keeps
+     its name for screen readers, and Jump to lists the sections by name.
 5. **Professional first, creative second. [AJ]** Innovative but never childish; one
    space-time world, not a pile of effects.
 6. **Work entries: year ranges, company logos, at most 3 points of 20 words or fewer
@@ -133,7 +137,9 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
    match the home page, and the home page ships none of the Classic design's code.
    **[Finding]**
 10. **Fixed controls never cover the text column** at any width, from 390px phones up.
-    **[Finding]**
+    That includes labels that appear only for a moment: scroll through every section
+    and tap every dot on a phone, upright and on its side, because a still picture of
+    the page misses them. **[Finding]**
 11. **Links say where they go**, and an arrow alone is never the label. **[Finding]**
 12. **Use real achievements, not internal code names**, and spell out product names
     the first time (ICG is Insights Collateral Generator, WAMM is Walmart Ad Mix
