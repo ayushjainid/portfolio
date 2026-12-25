@@ -80,6 +80,8 @@
   --bar: #b9bdcb;
   --tile: #fff;
   --backdrop: rgba(20, 26, 46, 0.32);
+  --beam: #b8500a;
+  --beam-lg: #c96200;
   color-scheme: light;
 }
 /* The white logo tiles need an edge on a light page. */
@@ -1392,17 +1394,28 @@
 .gw .gw-beam:not(.is-on) {
   opacity: 0;
 }
-/* Day mode: the orange and the dark ink are both dark, so orange letters alone hardly
-   stand apart from the words around them. The beam also lays a soft warm light behind
-   the letters it reaches, and uses the deeper orange, which reads at 5:1 on that light. */
-[data-theme='light'] .gw .gw-beam {
-  background-color: color-mix(in srgb, var(--acc) 18%, transparent);
-}
+/* Day mode: the theme orange is nearly as dark as the ink, so lit words barely stood
+   apart. The beam uses a more vivid orange there, on the letters only, with no fill
+   behind them: 4.5:1 on the page for body text, and a brighter one for large text,
+   which needs 3:1 and stands further from the ink. */
 [data-theme='light'] .gw .gw-beam,
 [data-theme='light'] .gw .gw-beam * {
-  color: var(--acc-hi) !important;
-  -webkit-text-fill-color: var(--acc-hi);
-  text-decoration-color: var(--acc-hi);
+  color: var(--beam) !important;
+  -webkit-text-fill-color: var(--beam);
+  text-decoration-color: var(--beam);
+}
+[data-theme='light'] .gw :is(h1, h2).gw-beam,
+[data-theme='light'] .gw :is(h1, h2).gw-beam * {
+  color: var(--beam-lg) !important;
+  -webkit-text-fill-color: var(--beam-lg);
+}
+/* The tagline counts as large text (24px or more) from this width up. */
+@media (min-width: 1000px) {
+  [data-theme='light'] .gw .gw-tagline.gw-beam,
+  [data-theme='light'] .gw .gw-tagline.gw-beam * {
+    color: var(--beam-lg) !important;
+    -webkit-text-fill-color: var(--beam-lg);
+  }
 }
 
 /* Hidden portal (usePortal), as AJ asked: three quick clicks on empty grid send an

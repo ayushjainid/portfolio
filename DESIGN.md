@@ -12,6 +12,8 @@ colors:
   day-muted: '#525b74'
   day-accent: '#a8520c'
   day-panel: '#ffffff'
+  day-beam: '#b8500a'
+  day-beam-large: '#c96200'
 typography:
   display:
     fontFamily: 'Funnel Display, system-ui, sans-serif'
@@ -89,10 +91,12 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
 3. **Text hover is the flashlight beam. [AJ]** A soft circle about three lines tall
    that lights the letters under it in the accent color. AJ turned down a gliding pool
    of light behind the text and the grid lighting up around it, so don't bring those
-   back. In day mode the orange and the ink are both dark, so the beam also lays a
-   soft warm light (18% accent) behind the lit letters and uses the deeper orange
-   (`--acc-hi`, 5:1 on that light). Check that lit words stand apart from the words
-   around them in both modes, not only that they pass contrast. **[AJ]**
+   back. No fill or glow behind the text for the beam: only the letters change color.
+   **[AJ]** In day mode the theme orange is nearly as dark as the ink, so lit letters
+   use `--beam` (#b8500a, 4.5:1 on the page) and headings and the large tagline use
+   `--beam-lg` (#c96200, 3.6:1 on the page, a clearer step from the ink). Check that
+   lit words stand apart from the words around them in both modes, not only that they
+   pass contrast. **[AJ]**
 
 ### Layout and content
 
