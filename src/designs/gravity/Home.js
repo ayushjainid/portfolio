@@ -146,6 +146,35 @@ const GravityHome = () => {
   const [shortcut, setShortcut] = useState('⌘K');
 
   const [theme, toggleTheme] = useTheme();
+
+  // The scan sweeps the photo again each time it scrolls back into view.
+  const photoRef = useRef(null);
+  useEffect(() => {
+    const el = photoRef.current;
+    if (!el || !('IntersectionObserver' in window)) {
+      return undefined;
+    }
+    let seen = false;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          return;
+        }
+        if (seen) {
+          el.classList.remove('is-scanning');
+          // Reading the width restarts the CSS animation on the next class change.
+          // eslint-disable-next-line no-unused-expressions
+          el.offsetWidth;
+          el.classList.add('is-again');
+        }
+        el.classList.add('is-scanning');
+        seen = true;
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   useGravityField({ rootRef, canvasRef, astroRef, grid: GRIDS[theme] });
 
   useEffect(() => {
@@ -269,7 +298,7 @@ const GravityHome = () => {
                 </div>
               </div>
             </div>
-            <div className="gw-photo gw-fade">
+            <div className="gw-photo gw-fade" ref={photoRef}>
               <div className="gw-photo-img">
                 <StaticImage
                   src="../../images/me.jpg"
