@@ -243,6 +243,11 @@
   background: color-mix(in srgb, var(--acc) 34%, transparent);
   color: var(--ink);
 }
+/* Pictures and logos keep their own colors: a tint over a logo drew an orange box inside
+   its white tile. */
+.gw img::selection {
+  background: transparent;
+}
 /* On a solid orange button the label keeps its own color, over a shade of the button. */
 .gw .gw-solid::selection,
 .gw .gw-solid ::selection {
@@ -414,11 +419,11 @@
 /* First contact: the tagline comes into focus word by word, like a telescope
    settling on a target, and the photo is acquired by a scanner that locks on. */
 .gw-tagline {
-  animation: gwFocus 1100ms cubic-bezier(0.16, 1, 0.3, 1) 550ms both;
+  animation: gwFocus 1100ms cubic-bezier(0.16, 1, 0.3, 1) 550ms backwards;
 }
 .gw-tagline .gw-w {
   display: inline-block;
-  animation: gwWord 800ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: gwWord 800ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
   animation-delay: calc(550ms + var(--i) * 70ms);
 }
 @keyframes gwFocus {
@@ -871,6 +876,9 @@
   width: 100%;
   height: auto;
   overflow: visible;
+  /* A drawing, not text: selected labels put small orange boxes over its shapes. */
+  -webkit-user-select: none;
+  user-select: none;
 }
 .gw-dg text {
   fill: var(--ink);
@@ -1701,10 +1709,12 @@
 
 /* Motion: the name rises letter by letter; sections fade up as they scroll in. Each
    entrance starts at 1% opacity, not 0, so the browser counts the hero as painted
-   from the first frame (a faster Largest Contentful Paint) with no visible change. */
+   from the first frame (a faster Largest Contentful Paint) with no visible change.
+   Letters and words use "backwards", not "both": a finished animation that still holds
+   on keeps each letter on its own layer, with hairline seams between them when selected. */
 .gw-ch {
   display: inline-block;
-  animation: gwRise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: gwRise 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .gw-fade {
   animation: gwFade 700ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
