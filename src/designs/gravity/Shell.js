@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'gatsby';
 import GravityHead from './GravityHead';
 import Footer from './Footer';
 import { ThemeToggle, useTheme } from './Theme';
+import useSpotlight from './useSpotlight';
 
 // The frame for every page besides the home page: posts, tags, past designs and 404.
 // Reading comes first here, so the grid stays still, sits behind the header only, and
@@ -11,10 +12,12 @@ import { ThemeToggle, useTheme } from './Theme';
 const Shell = ({ title, children }) => {
   const [now, setNow] = useState(null);
   const [theme, toggleTheme] = useTheme();
+  const rootRef = useRef(null);
+  useSpotlight(rootRef);
   useEffect(() => setNow(new Date()), []);
 
   return (
-    <div className="gw gw-inner">
+    <div className="gw gw-inner" ref={rootRef}>
       <GravityHead title={title} />
       <a className="gw-skip" href="#main">
         Skip to content
