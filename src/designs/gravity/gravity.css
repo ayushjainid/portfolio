@@ -1261,28 +1261,48 @@
 }
 
 /* Flashlight: a small, soft beam follows the pointer over the text under it, and the
-   letters inside the beam turn the accent color. Outside the beam each element keeps
-   its own color (--c, set by useBeam). Both layers are pinned to the window, so the
-   beam lines up across a heading and the bold words inside it. */
-@property --br {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
+   letters inside the beam turn the accent color. useBeam lays an accent copy of the
+   text over the real one; this masks the copy to a soft circle at the pointer. */
 .gw .gw-beam {
-  --br: 46px;
-  background-image: radial-gradient(
-      circle var(--br) at var(--bx, -999px) var(--by, -999px),
-      var(--acc) 0%,
-      var(--acc) 35%,
-      transparent 100%
-    ),
-    linear-gradient(var(--c), var(--c));
-  background-attachment: fixed, fixed;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  transition: --br 240ms ease-out;
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  margin: 0;
+  pointer-events: none;
+  user-select: none;
+  background: none;
+  -webkit-mask-image: radial-gradient(
+    circle 46px at var(--mx, -999px) var(--my, -999px),
+    #000 0%,
+    #000 30%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle 46px at var(--mx, -999px) var(--my, -999px),
+    #000 0%,
+    #000 30%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.gw .gw-beam.is-on {
+  opacity: 1;
+}
+.gw .gw-beam,
+.gw .gw-beam * {
+  color: var(--acc) !important;
+  -webkit-text-fill-color: var(--acc);
+  text-decoration-color: var(--acc);
+  animation: none !important;
+  transition-property: opacity;
+  filter: none;
+  opacity: 1;
+}
+.gw .gw-beam:not(.is-on) {
+  opacity: 0;
 }
 
 /* Cursor: a small floating disc in the accent color takes the place of the pointer. */

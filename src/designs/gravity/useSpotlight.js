@@ -21,83 +21,84 @@ export const findText = (node, root) => {
 };
 
 // A small, soft flashlight beam follows the pointer over a block of text, and the
-// letters inside it turn the accent color. Each lit element keeps its own color
-// outside the beam (saved in --c), so bold words stay as bright as before.
+// letters inside it turn the accent color. It works by laying an accent-colored copy
+// of the hovered text exactly over it, masked to a soft circle at the pointer, so the
+// real text, its colors and its bold words stay untouched underneath.
 const useBeam = rootRef => {
   useEffect(() => {
     const root = rootRef.current;
-    const clip =
-      typeof CSS !== 'undefined' &&
-      (CSS.supports('background-clip', 'text') || CSS.supports('-webkit-background-clip', 'text'));
-    if (!root || !clip || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    if (!root || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       return undefined;
     }
-    const html = document.documentElement;
     const main = root.querySelector('main') || root;
-    let lit = [];
     let litEl = null;
+    let copy = null;
     let px = -999;
     let py = -999;
 
     const clear = () => {
-      lit.forEach(n => {
-        n.classList.remove('gw-beam');
-        n.style.removeProperty('--c');
-      });
-      lit = [];
+      if (copy) {
+        copy.remove();
+      }
+      copy = null;
       litEl = null;
+    };
+    const aim = () => {
+      if (copy) {
+        const r = copy.getBoundingClientRect();
+        copy.style.setProperty('--mx', `${px - r.left}px`);
+        copy.style.setProperty('--my', `${py - r.top}px`);
+      }
     };
     const light = el => {
       if (el === litEl) {
         return;
       }
       clear();
-      if (!el) {
+      if (!el || !el.parentNode) {
         return;
       }
-      const nodes = [el, ...el.querySelectorAll('*')].filter(n => !n.closest('svg'));
-      // Read every color first, then switch them all, so one change can't skew the next.
-      const colors = nodes.map(n => window.getComputedStyle(n).color);
-      nodes.forEach((n, i) => {
-        n.style.setProperty('--c', colors[i]);
-        n.classList.add('gw-beam');
-      });
-      lit = nodes;
+      const c = el.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      c.classList.add('gw-beam');
+      [c, ...c.querySelectorAll('[id]')].forEach(n => n.removeAttribute('id'));
+      c.querySelectorAll('a, button, [tabindex]').forEach(n => n.setAttribute('tabindex', '-1'));
+      const box = el.getBoundingClientRect();
+      c.style.width = `${box.width}px`;
+      el.parentNode.appendChild(c);
+      // Line the copy up with the real text, whatever box it is placed in.
+      const at = c.getBoundingClientRect();
+      c.style.transform = `translate(${box.left - at.left}px, ${box.top - at.top}px)`;
+      copy = c;
       litEl = el;
-    };
-    const aim = (x, y) => {
-      html.style.setProperty('--bx', `${x}px`);
-      html.style.setProperty('--by', `${y}px`);
+      aim();
+      requestAnimationFrame(() => c.classList.add('is-on'));
     };
 
     const onMove = e => {
       px = e.clientX;
       py = e.clientY;
-      aim(px, py);
       light(findText(e.target, main));
+      aim();
     };
     const onLeave = () => clear();
     const onScroll = () => {
       if (px > -999) {
+        clear();
         light(findText(document.elementFromPoint(px, py), main));
       }
     };
-    // Day and night mode change the saved colors, so light the text again.
-    const watch = new MutationObserver(() => {
-      const el = litEl;
-      clear();
-      light(el);
-    });
-    watch.observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+    const onResize = () => clear();
 
     document.addEventListener('pointermove', onMove, { passive: true });
-    html.addEventListener('pointerleave', onLeave);
+    document.documentElement.addEventListener('pointerleave', onLeave);
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
     return () => {
-      watch.disconnect();
       document.removeEventListener('pointermove', onMove);
-      html.removeEventListener('pointerleave', onLeave);
+      document.documentElement.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
       clear();
     };
   }, [rootRef]);
