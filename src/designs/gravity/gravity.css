@@ -243,8 +243,9 @@
   background: color-mix(in srgb, var(--acc) 34%, transparent);
   color: var(--ink);
 }
-/* While text is selected (useSelecting), hover tints step aside so the two never stack. */
-.gw[data-selecting] {
+/* While text is selected (useSelecting), hover tints step aside so the two never stack.
+   Jump to keeps its tint, which marks the chosen row. */
+.gw[data-selecting] :is(.gw-main, .gw-page, .gw-top, .gw-footer) {
   --hl: transparent;
 }
 /* Pictures and logos keep their own colors: a tint over a logo drew an orange box inside
