@@ -211,6 +211,7 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
     darker strip. Check it with Select all on every page, in both modes and at phone
     width, and by hovering links and rows while text is selected. **[Finding]** for the
     parts below.
+
     - Browsers draw each line's selection box at least as tall as the font's own line
       box, so any line height below that overlaps. Funnel Display's was cut from 1.25em
       to 0.95em inside the font file (Safari ignores the CSS way of doing this). Keep
