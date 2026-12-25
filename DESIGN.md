@@ -229,11 +229,11 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
       the four outer corners. Redraw on that grid, never by eye.
     - On a see-through background it uses the ink and accent of the mode it sits on
       (day accent #c96200). Anywhere the background isn't known, use the navy tile.
-    - Rivets appear only at 250px and up. At 32px and below they turn to specks, and the
-      16px icon is its own cut, set by hand on the pixels. **[Finding]**
+    - The plates stay plain at every size: no rivets, circles or other details. **[AJ]**
+    - The 16px icon is its own cut, set by hand on the pixels. **[Finding]**
     - The logo says Ayush, so rule 8 covers it: don't set it beside the typed name. The
       link preview shows the logo in place of the name, centered so square crops keep it.
-    - New artwork gets a new file name (`/og-hull.png`, `/icons/hull-*`), and the old
+    - New artwork gets a new file name (`/og-ayush.png`, `/icons/hull-*`), and the old
       address redirects, because browsers and apps keep a saved picture by its address.
       **[Finding]**
 

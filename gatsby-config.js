@@ -11,7 +11,7 @@ module.exports = {
     description:
       'Senior software engineer with 6+ years across GenAI, backend and data engineering, specializing in LLM apps with evals, event-driven APIs and big data processing. Currently a Senior Software Engineer at Walmart Global Tech.',
     siteUrl: 'https://www.ayushjain.dev', // No trailing slash allowed!
-    image: classic ? '/og-classic.png' : '/og-hull.png', // Files in the 'static' folder
+    image: classic ? '/og-classic.png' : '/og-ayush.png', // Files in the 'static' folder
     twitterUsername: '@ayushjainid',
   },
   plugins: [
