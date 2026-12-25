@@ -2,6 +2,9 @@
    archived designs are untouched. Text sizes are in rem, so they follow the visitor's
    own browser setting. */
 
+/* Funnel Display's own line box was trimmed from 1.25em to 0.95em (in the font file, so
+   Safari follows it too). Browsers make each line's selection box at least that tall, and
+   at 1.25em the boxes of two tight heading lines overlapped in a brighter band. */
 @font-face {
   font-family: 'Funnel Display';
   font-weight: 300 800;
@@ -20,8 +23,8 @@
   font-family: 'Funnel Display Fallback';
   src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
   size-adjust: 100.1%;
-  ascent-override: 99.9%;
-  descent-override: 25%;
+  ascent-override: 84.9%;
+  descent-override: 10%;
   line-gap-override: 0%;
 }
 @font-face {
@@ -163,11 +166,17 @@
 .gw *::after {
   box-sizing: border-box;
 }
-/* A see-through selection, so the letters keep their own color and the lines above
-   and below stay readable where tight display type overlaps. */
+/* A see-through selection, so the letters keep their own color. The boxes of
+   neighbouring lines meet edge to edge and never overlap, so they read as one shape. */
 .gw ::selection {
   background: color-mix(in srgb, var(--acc) 34%, transparent);
   color: var(--ink);
+}
+/* On a solid orange button the label keeps its own color, over a shade of the button. */
+.gw .gw-solid::selection,
+.gw .gw-solid ::selection {
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  color: var(--onacc);
 }
 .gw h1,
 .gw h2,
@@ -284,6 +293,12 @@
 .gw-name-word {
   display: inline-block;
   white-space: nowrap;
+}
+/* The tail of the y hangs into the second line, so the first word sits on top and the
+   second word's selection never tints it. */
+.gw-name-word:first-child {
+  position: relative;
+  z-index: 1;
 }
 .gw-tagline {
   margin: 22px 0 0;
@@ -463,7 +478,7 @@
   font-family: var(--fh);
   font-weight: 600;
   font-size: clamp(2.125rem, 4.4vw, 3.5rem);
-  line-height: 1.05;
+  line-height: 1.15;
   letter-spacing: -0.02em;
 }
 /* Items a search can land on */
@@ -759,7 +774,7 @@
   font-family: var(--fh);
   font-size: clamp(1.75rem, 3vw, 2.25rem);
   font-weight: 600;
-  line-height: 1.1;
+  line-height: 1.15;
 }
 .gw-card .gw-muted {
   font-size: 0.9375rem;
@@ -1840,6 +1855,7 @@
   font-family: var(--fh);
   font-size: 1.25rem;
   font-weight: 600;
+  line-height: 1.25;
 }
 .gw-top-nav {
   display: flex;
@@ -1878,7 +1894,7 @@
   font-family: var(--fh);
   font-size: clamp(2.125rem, 5.2vw, 3.375rem);
   font-weight: 600;
-  line-height: 1.08;
+  line-height: 1.15;
   letter-spacing: -0.02em;
 }
 .gw-page-head .gw-muted {
@@ -2028,6 +2044,9 @@
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
+  /* A link that wraps gets a rounded highlight on each line, not a box cut in half. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 .gw-prose a:hover {
   background: var(--hl);
