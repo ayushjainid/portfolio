@@ -1154,6 +1154,14 @@
   font-size: 0.9375rem;
   color: var(--mut);
 }
+/* The signature leads and shares its line with the link; the small facts sit on a line
+   of their own below, so a phone keeps the same two rows as a Mac. */
+.gw-sign {
+  color: var(--ink);
+}
+.gw-foot-meta {
+  flex-basis: 100%;
+}
 
 /* Planet rail: one small planet per section. On wide screens every section is named,
    quietly, with the current one in full color. */
