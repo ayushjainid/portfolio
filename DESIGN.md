@@ -128,6 +128,7 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
    each. [AJ]**
 7. **Socials have logos; no Instagram; no phone number anywhere on the site. [AJ]**
 8. **Don't show AJ's name twice in the same view. [AJ]**
+   The footer line "Simulated by Ayush" is the exception: it stays on every page. **[AJ]**
 9. **Every page uses this design.** Case studies, posts, tags, 404 and Past designs
    match the home page, and the home page ships none of the Classic design's code.
    **[Finding]**
