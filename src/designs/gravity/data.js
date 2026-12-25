@@ -25,7 +25,7 @@ const data = {
       logo: 'walmart',
       when: 'Jun 2023 – Oct 2025',
       where: 'United States',
-      lead: 'Ad measurement data products and pipelines, including WAMM (Walmart Ads Media Modeling).',
+      lead: 'Ad measurement data products and pipelines, including WAMM (Walmart Ad Mix Modeling).',
       points: [
         'Enabled a ~$25M/yr Roku partnership with fault-tolerant Airflow pipelines at a 99.9% SLA.',
         'Built Category WAMM APIs that cut report turnaround 92%, from 10 days to 20 hours.',
