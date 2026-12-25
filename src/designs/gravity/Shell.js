@@ -3,12 +3,14 @@ import PropTypes from 'prop-types';
 import { Link } from 'gatsby';
 import GravityHead from './GravityHead';
 import Footer from './Footer';
+import { ThemeToggle, useTheme } from './Theme';
 
 // The frame for every page besides the home page: posts, tags, past designs and 404.
 // Reading comes first here, so the grid stays still, sits behind the header only, and
 // the normal pointer is used.
 const Shell = ({ title, children }) => {
   const [now, setNow] = useState(null);
+  const [theme, toggleTheme] = useTheme();
   useEffect(() => setNow(new Date()), []);
 
   return (
@@ -27,6 +29,7 @@ const Shell = ({ title, children }) => {
           <Link to="/pensieve/">Writing</Link>
           <Link to="/#resume">Resume</Link>
           <Link to="/#contact">Contact</Link>
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
         </nav>
       </header>
       <main id="main" className="gw-page">

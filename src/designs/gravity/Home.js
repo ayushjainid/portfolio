@@ -8,12 +8,17 @@ import GravityHead from './GravityHead';
 import JumpDialog from './JumpDialog';
 import Footer from './Footer';
 import { CopyAddress, JumpButton, Rail } from './Chrome';
+import { useTheme } from './Theme';
 import { DIAGRAMS } from './diagrams';
 import { LinkArrow, SmartLink } from './links';
 import { Disc, Download, SocialIcon } from './icons';
 
 // The grid's ink, as red, green, blue and strength.
-const GRID = { rgb: '232,235,244', alpha: 0.085 };
+// The grid's line color for each theme.
+const GRIDS = {
+  dark: { rgb: '232,235,244', alpha: 0.085 },
+  light: { rgb: '20,26,46', alpha: 0.1 },
+};
 const SECTIONS = [
   { id: 'about', label: 'About' },
   { id: 'work', label: 'Work' },
@@ -140,7 +145,8 @@ const GravityHome = () => {
   const [now, setNow] = useState(null);
   const [shortcut, setShortcut] = useState('⌘K');
 
-  useGravityField({ rootRef, canvasRef, astroRef, grid: GRID });
+  const [theme, toggleTheme] = useTheme();
+  useGravityField({ rootRef, canvasRef, astroRef, grid: GRIDS[theme] });
 
   useEffect(() => {
     setNow(new Date());
@@ -198,7 +204,12 @@ const GravityHome = () => {
       <canvas ref={canvasRef} className="gw-canvas" aria-hidden="true" />
 
       <Rail sections={SECTIONS} active={active} onJump={jump} />
-      <JumpButton shortcut={shortcut} onOpen={() => setJumpOpen(true)} />
+      <JumpButton
+        shortcut={shortcut}
+        onOpen={() => setJumpOpen(true)}
+        theme={theme}
+        onTheme={toggleTheme}
+      />
       <JumpDialog
         open={jumpOpen}
         sections={SECTIONS}

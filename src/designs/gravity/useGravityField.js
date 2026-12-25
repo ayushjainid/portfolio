@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 /**
  * Draws the space-time grid on a full-window canvas and bends it toward a "mass":
@@ -10,6 +10,16 @@ import { useEffect } from 'react';
  * high-contrast theme, keep their own cursor too.
  */
 const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
+  // The grid color changes with day and night mode, without restarting the field.
+  const gridRef = useRef(grid);
+  const redrawRef = useRef(null);
+  gridRef.current = grid;
+  useEffect(() => {
+    if (redrawRef.current) {
+      redrawRef.current();
+    }
+  }, [grid]);
+
   useEffect(() => {
     const root = rootRef.current;
     const cv = canvasRef.current;
@@ -51,8 +61,9 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
     // landing section keeps the full grid, and it calms as the visitor scrolls past it.
     const ink = () => {
       const past = reduce.matches ? 1 : Math.min(1, window.scrollY / (h * 0.6 || 1));
-      const full = `rgba(${grid.rgb},${grid.alpha})`;
-      const calm = `rgba(${grid.rgb},${(grid.alpha * (1 - 0.55 * past)).toFixed(4)})`;
+      const g0 = gridRef.current;
+      const full = `rgba(${g0.rgb},${g0.alpha})`;
+      const calm = `rgba(${g0.rgb},${(g0.alpha * (1 - 0.55 * past)).toFixed(4)})`;
       const at = x => Math.max(0, Math.min(1, x / (w || 1)));
       const g = ctx.createLinearGradient(0, 0, w, 0);
       g.addColorStop(at(column.left - 56), column.left > 56 ? full : calm);
@@ -312,7 +323,10 @@ const useGravityField = ({ rootRef, canvasRef, astroRef, grid }) => {
     size();
     kick();
 
+    redrawRef.current = draw;
+
     return () => {
+      redrawRef.current = null;
       dead = true;
       clearTimeout(recheck);
       if (raf) {

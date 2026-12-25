@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { ThemeToggle } from './Theme';
 
 /**
  * The planet rail: one planet per section, on the left. Wide screens name every
@@ -53,10 +54,10 @@ Rail.propTypes = {
 };
 
 /**
- * Opens the jump dialog. Where the button would sit over the text (see gravity.css),
- * it slides away while the visitor scrolls down and returns on the way up or on focus.
+ * The day or night switch and the button that opens the jump dialog. Where they would
+ * sit over the text (see gravity.css), they slide away while the visitor scrolls down and returns on the way up or on focus.
  */
-export const JumpButton = ({ onOpen, shortcut }) => {
+export const JumpButton = ({ onOpen, shortcut, theme, onTheme }) => {
   const [away, setAway] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
@@ -75,33 +76,38 @@ export const JumpButton = ({ onOpen, shortcut }) => {
   }, []);
 
   return (
-    <button
-      type="button"
-      className={`gw-jump-open${away ? ' is-away' : ''}`}
-      aria-haspopup="dialog"
-      aria-keyshortcuts="Meta+K Control+K"
-      onClick={onOpen}>
-      <svg
-        aria-hidden="true"
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round">
-        <circle cx="11" cy="11" r="7" />
-        <path d="M20 20l-3.5-3.5" />
-      </svg>
-      <span>Jump to</span>
-      <kbd aria-hidden="true">{shortcut}</kbd>
-    </button>
+    <div className={`gw-tools${away ? ' is-away' : ''}`}>
+      <ThemeToggle theme={theme} onToggle={onTheme} />
+      <button
+        type="button"
+        className="gw-jump-open"
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Meta+K Control+K"
+        onClick={onOpen}>
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" />
+        </svg>
+        <span>Jump to</span>
+        <kbd aria-hidden="true">{shortcut}</kbd>
+      </button>
+    </div>
   );
 };
 
 JumpButton.propTypes = {
   onOpen: PropTypes.func.isRequired,
   shortcut: PropTypes.string.isRequired,
+  theme: PropTypes.oneOf(['dark', 'light']).isRequired,
+  onTheme: PropTypes.func.isRequired,
 };
 
 /** Copies the email address, for visitors with no mail app set up. */
