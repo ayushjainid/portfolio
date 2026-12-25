@@ -163,9 +163,11 @@
 .gw *::after {
   box-sizing: border-box;
 }
+/* A see-through selection, so the letters keep their own color and the lines above
+   and below stay readable where tight display type overlaps. */
 .gw ::selection {
-  background: var(--acc);
-  color: var(--onacc);
+  background: color-mix(in srgb, var(--acc) 34%, transparent);
+  color: var(--ink);
 }
 .gw h1,
 .gw h2,

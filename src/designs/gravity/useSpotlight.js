@@ -35,6 +35,13 @@ const useBeam = rootRef => {
     let copy = null;
     let px = -999;
     let py = -999;
+    // While the visitor selects text (dragging, double or triple click, Select all),
+    // the beam steps aside: its orange letters would vanish into the selection.
+    let held = false;
+    const selecting = () => {
+      const sel = window.getSelection && window.getSelection();
+      return held || (sel && !sel.isCollapsed);
+    };
 
     const clear = () => {
       if (copy) {
@@ -78,14 +85,38 @@ const useBeam = rootRef => {
     const onMove = e => {
       px = e.clientX;
       py = e.clientY;
+      if (selecting()) {
+        clear();
+        return;
+      }
       light(findText(e.target, main));
       aim();
     };
     const onLeave = () => clear();
+    const onDown = e => {
+      if (e.button === 0) {
+        held = true;
+        if (e.detail >= 2) {
+          clear();
+        }
+      }
+    };
+    const onSelect = () => {
+      if (selecting()) {
+        clear();
+      } else if (px > -999 && !litEl) {
+        light(findText(document.elementFromPoint(px, py), main));
+        aim();
+      }
+    };
+    const onUp = () => {
+      held = false;
+      onSelect();
+    };
     // While scrolling, keep the beam's copy if the pointer is still over the same
     // text and only move the light, so the beam never blinks off and on.
     const onScroll = () => {
-      if (px > -999) {
+      if (px > -999 && !selecting()) {
         light(findText(document.elementFromPoint(px, py), main));
         aim();
       }
@@ -96,7 +127,13 @@ const useBeam = rootRef => {
     document.documentElement.addEventListener('pointerleave', onLeave);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
+    document.addEventListener('pointerdown', onDown, { passive: true });
+    document.addEventListener('pointerup', onUp, { passive: true });
+    document.addEventListener('selectionchange', onSelect);
     return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('selectionchange', onSelect);
       document.removeEventListener('pointermove', onMove);
       document.documentElement.removeEventListener('pointerleave', onLeave);
       window.removeEventListener('scroll', onScroll);

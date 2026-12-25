@@ -97,6 +97,10 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
    `--beam-lg` (#c96200, 3.6:1 on the page, a clearer step from the ink). Check that
    lit words stand apart from the words around them in both modes, not only that they
    pass contrast. **[AJ]**
+   The beam steps aside while text is being selected (dragging, double or triple
+   click, Select all) and comes back once the selection is cleared, and its copy
+   never joins a selection or a copy. Selections are see-through (34% accent) so
+   letters keep their color: 7.7:1 at night, 9.6:1 by day. **[AJ]**
 
 ### Layout and content
 
