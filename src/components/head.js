@@ -37,6 +37,8 @@ const Head = ({ title, description, image }) => {
     url: `${siteUrl}${pathname}`,
   };
 
+  const imageAlt = `${defaultTitle}, Senior Software Engineer`;
+
   // Structured data so search engines can show a profile for the site's owner.
   const personSchema = {
     '@context': 'https://schema.org',
@@ -56,12 +58,21 @@ const Head = ({ title, description, image }) => {
     <Helmet title={title} defaultTitle={seo.title} titleTemplate={`%s | ${defaultTitle}`}>
       <html lang="en" />
 
+      {/* The Hull panels logo. New artwork needs new file names, so browsers and apps
+          that saved the old picture fetch the new one. */}
+      <link rel="icon" href="/favicon.ico" sizes="32x32" />
+      <link rel="icon" href="/icons/hull-tab.svg" type="image/svg+xml" sizes="any" />
+      <link rel="apple-touch-icon" href="/icons/hull-touch-180.png" />
+
       <meta name="description" content={seo.description} />
       <meta name="image" content={seo.image} />
 
       <meta property="og:title" content={seo.title} />
       <meta property="og:description" content={seo.description} />
       <meta property="og:image" content={seo.image} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content={imageAlt} />
       <meta property="og:url" content={seo.url} />
       <meta property="og:type" content="website" />
 
@@ -70,6 +81,7 @@ const Head = ({ title, description, image }) => {
       <meta name="twitter:title" content={seo.title} />
       <meta name="twitter:description" content={seo.description} />
       <meta name="twitter:image" content={seo.image} />
+      <meta name="twitter:image:alt" content={imageAlt} />
 
       <script type="application/ld+json">{JSON.stringify(personSchema)}</script>
 
