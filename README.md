@@ -22,6 +22,27 @@ You can fork this repo. Please give proper credit to Brittany Chiang by linking 
 
 ![demo](https://raw.githubusercontent.com/ayushjainid/portfolio/main/src/images/demo.png)
 
+## 🪐 Designs
+
+The site can show any design it has had. Each one lives in `src/designs/<id>/` and is listed in
+[`src/designs/registry.js`](src/designs/registry.js).
+
+| Design       | Id        | Year | Notes                                                      |
+| ------------ | --------- | ---- | ---------------------------------------------------------- |
+| Gravity well | `gravity` | 2026 | Default. Vertical space-time portfolio with a planet rail. |
+| Classic      | `classic` | 2023 | The original site, archived unchanged in `src/components`. |
+
+- **Pick the live design** with the `GATSBY_SITE_DESIGN` environment variable at build time,
+  for example `GATSBY_SITE_DESIGN=classic npm run build`. On Netlify, set it under
+  Site configuration, Environment variables. Without it, the site uses `DEFAULT_DESIGN`.
+- **Preview any design** at `/designs/<id>/`, or see them all at `/designs/`. Preview pages
+  aren't indexed by search engines.
+- **Add a design** by building its `Home.js` and `pages/` under `src/designs/<id>/`, adding its component to
+  `src/designs/index.js` and an entry to `registry.js`.
+
+The live design also supplies the writing, tag, archive and 404 pages, from its `pages/` folder.
+Switching to Classic brings back all of its pages, not only the home page.
+
 ## 🛠 Installation & Set Up
 
 1. Install the Gatsby CLI

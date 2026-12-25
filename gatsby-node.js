@@ -6,6 +6,7 @@
 
 const path = require('path');
 const _ = require('lodash');
+const { designs, activeDesignId } = require('./src/designs/registry');
 
 exports.createPages = async ({ actions, graphql, reporter }) => {
   const { createPage } = actions;
@@ -26,6 +27,7 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
           node {
             frontmatter {
               slug
+              title
             }
           }
         }
@@ -47,11 +49,32 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
   // Create post detail pages
   const posts = result.data.postsRemark.edges;
 
-  posts.forEach(({ node }) => {
+  posts.forEach(({ node }, i) => {
     createPage({
       path: node.frontmatter.slug,
       component: postTemplate,
-      context: { slug: node.frontmatter.slug },
+      // Posts are sorted newest first; the newest one follows the oldest.
+      context: {
+        slug: node.frontmatter.slug,
+        next: posts.length > 1 ? posts[(i + 1) % posts.length].node.frontmatter : null,
+      },
+    });
+  });
+
+  // The home page renders only the live design (GATSBY_SITE_DESIGN, or the default),
+  // so its bundle doesn't carry the archived ones.
+  createPage({
+    path: '/',
+    component: path.resolve(`src/designs/${activeDesignId()}/Home.js`),
+  });
+
+  // A preview page for every portfolio design, so any past design stays one link away.
+  const designTemplate = path.resolve('src/templates/design.js');
+  designs.forEach(({ id }) => {
+    createPage({
+      path: `/designs/${id}/`,
+      component: designTemplate,
+      context: { design: id },
     });
   });
 
@@ -71,6 +94,10 @@ exports.createPages = async ({ actions, graphql, reporter }) => {
 
 // https://www.gatsbyjs.org/docs/node-apis/#onCreateWebpackConfig
 exports.onCreateWebpackConfig = ({ stage, loaders, actions }) => {
+  // Webpack's persistent cache was serving stale CSS after style-only edits to a
+  // design, so builds skip it. The site is small enough that this costs little.
+  actions.setWebpackConfig({ cache: false });
+
   // https://www.gatsbyjs.org/docs/debugging-html-builds/#fixing-third-party-modules
   if (stage === 'build-html' || stage === 'develop-html') {
     actions.setWebpackConfig({
@@ -100,6 +127,8 @@ exports.onCreateWebpackConfig = ({ stage, loaders, actions }) => {
         '@config': path.resolve(__dirname, 'src/config'),
         '@fonts': path.resolve(__dirname, 'src/fonts'),
         '@hooks': path.resolve(__dirname, 'src/hooks'),
+        // The design named by GATSBY_SITE_DESIGN: its posts, tags, archive and 404 pages.
+        '@live-design': path.resolve(__dirname, 'src/designs', activeDesignId()),
         '@images': path.resolve(__dirname, 'src/images'),
         '@pages': path.resolve(__dirname, 'src/pages'),
         '@styles': path.resolve(__dirname, 'src/styles'),

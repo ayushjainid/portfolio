@@ -1,0 +1,2146 @@
+/* Gravity well design. Every rule is scoped to .gw, .gw-html or .gw-body, so the
+   archived designs are untouched. Text sizes are in rem, so they follow the visitor's
+   own browser setting. */
+
+/* Funnel Display's own line box was trimmed from 1.25em to 0.95em (in the font file, so
+   Safari follows it too). Browsers make each line's selection box at least that tall, and
+   at 1.25em the boxes of two tight heading lines overlapped in a brighter band. */
+@font-face {
+  font-family: 'Funnel Display';
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('./fonts/funnel-display-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Funnel Sans';
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('./fonts/funnel-sans-latin-wght-normal.woff2') format('woff2');
+}
+/* Arial, resized to take the same room as each Funnel face, so the page doesn't shift
+   when the real font arrives. */
+@font-face {
+  font-family: 'Funnel Display Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  size-adjust: 100.1%;
+  ascent-override: 84.9%;
+  descent-override: 10%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Funnel Sans Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  size-adjust: 100.2%;
+  ascent-override: 99.8%;
+  descent-override: 24.9%;
+  line-gap-override: 0%;
+}
+
+.gw-html {
+  --bg: #0b1020;
+  --ink: #e8ebf4;
+  --mut: #a6aec6;
+  --acc: #f2a65a;
+  --acc-hi: #f7bc80;
+  --onacc: #0b1020;
+  --line2: rgba(232, 235, 244, 0.16);
+  --hl: rgba(242, 166, 90, 0.16);
+  --acc-line: rgba(242, 166, 90, 0.55);
+  --card: rgba(11, 16, 32, 0.86);
+  --card-hover: #242028;
+  --panel: #121a33;
+  --bar: #4a5474;
+  --walmart: #0153e3;
+  --tile: #fff;
+  --backdrop: rgba(5, 8, 18, 0.6);
+  --fh: 'Funnel Display', 'Funnel Display Fallback', system-ui, sans-serif;
+  --fb: 'Funnel Sans', 'Funnel Sans Fallback', system-ui, sans-serif;
+  background: var(--bg);
+  color-scheme: dark;
+  scrollbar-color: var(--bar) var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+.gw-body {
+  margin: 0;
+}
+
+/* Day mode: warm paper and deep ink. Every pairing meets WCAG AA (4.5:1 or more for
+   text), and the burnt orange keeps the night theme's accent recognisable. */
+.gw-html[data-theme='light'] {
+  --bg: #f6f3ec;
+  --ink: #141a2e;
+  --mut: #525b74;
+  --acc: #a8520c;
+  --acc-hi: #8c4409;
+  --onacc: #ffffff;
+  --line2: rgba(20, 26, 46, 0.18);
+  --line-strong: rgba(20, 26, 46, 0.32);
+  --hl: rgba(201, 98, 0, 0.09);
+  --acc-line: rgba(168, 82, 12, 0.7);
+  --card: rgba(255, 255, 255, 0.96);
+  --card-hover: #fffaf3;
+  --panel: #ffffff;
+  --bar: #7d8294;
+  --dot: #7d8294;
+  --planet: #e6e1d5;
+  --tile: #fff;
+  --backdrop: rgba(20, 26, 46, 0.32);
+  --beam: #b8500a;
+  --beam-lg: #c96200;
+  color-scheme: light;
+}
+/* The white logo tiles need an edge on a light page. */
+.gw-html[data-theme='light'] .gw-logo:not(.is-bleed) {
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+/* The header grid on inner pages is drawn in light lines; turn them dark. */
+.gw-html[data-theme='light'] .gw-inner::before {
+  filter: invert(1);
+}
+/* Text on the hover tint goes a shade deeper, so it keeps 4.5:1 there. */
+.gw-html[data-theme='light'] .gw-link:hover,
+.gw-html[data-theme='light'] .gw-link:focus-visible,
+.gw-html[data-theme='light'] .gw-tags a:hover,
+.gw-html[data-theme='light'] .gw-prose a:hover,
+.gw-html[data-theme='light'] .gw-designs h2 a:hover {
+  color: var(--acc-hi);
+}
+/* The tint reaches out sideways only, so it never touches the line of text above. */
+.gw-html[data-theme='light'] .gw-link:hover,
+.gw-html[data-theme='light'] .gw-link:focus-visible {
+  box-shadow: -5px 0 0 var(--hl), 5px 0 0 var(--hl);
+}
+/* Outlined buttons are filled, so the grid doesn't run through their labels. */
+.gw-html[data-theme='light'] .gw-ghost {
+  background: var(--card);
+  border-color: var(--line-strong);
+}
+.gw-html[data-theme='light'] .gw-ghost:hover {
+  background: var(--card-hover);
+  border-color: var(--acc);
+}
+/* Faded ink loses contrast faster on paper than pale text does at night. */
+@media (min-width: 1101px) {
+  .gw-html[data-theme='light'] .gw-pl:not(.is-on):not(:hover):not(:focus-visible) b {
+    opacity: 0.9;
+  }
+}
+.gw-html[data-theme='light'] .gw-pl i {
+  opacity: 1;
+}
+.gw-html[data-theme='light'] .gw-dg-bar {
+  opacity: 0.7;
+}
+.gw-html[data-theme='light'] .gw-tl::after {
+  opacity: 1;
+}
+/* A solid planet on the 404 page, so the header grid doesn't show through it. */
+.gw-html[data-theme='light'] .gw-lost circle {
+  fill: var(--planet);
+  fill-opacity: 1;
+  stroke-opacity: 0.5;
+}
+.gw-html[data-theme='light'] .gw-lost > ellipse {
+  stroke-opacity: 0.4;
+}
+/* Code: white blocks get their own scrollbar track and the site's focus ring. */
+.gw-html[data-theme='light'] .gw-prose pre {
+  scrollbar-color: var(--bar) transparent;
+}
+.gw-html[data-theme='light'] .gw-prose pre:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 3px;
+}
+.gw-html[data-theme='light'] .gw-prose :not(pre) > code {
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+@media (prefers-contrast: more) {
+  .gw-html[data-theme='light'] {
+    --mut: #3a4258;
+    --acc: #8c4409;
+    --acc-hi: #6f3506;
+    --line2: rgba(20, 26, 46, 0.5);
+    --line-strong: rgba(20, 26, 46, 0.7);
+  }
+}
+/* The orange flight disc reads better a shade deeper on paper. */
+.gw-html[data-theme='light'] .gw-astro {
+  color: var(--acc);
+}
+
+/* The day or night switch and Jump to sit together, top right. */
+.gw-tools {
+  position: fixed;
+  right: clamp(12px, 2vw, 28px);
+  top: 16px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gw-theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--line2);
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 200ms ease-out, color 200ms ease-out;
+}
+.gw-theme:hover {
+  border-color: var(--acc);
+  color: var(--acc);
+}
+.gw-theme svg {
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gw-theme:active svg {
+  transform: rotate(-30deg) scale(0.9);
+}
+/* Switching themes, the new sun or moon swings into place like a body in orbit. */
+.gw-theme-icon {
+  animation: gwOrbit 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes gwOrbit {
+  from {
+    opacity: 0.01;
+    transform: rotate(-120deg) scale(0.55);
+  }
+}
+/* The page eases between themes instead of snapping. */
+.gw-html.gw-theming,
+.gw-html.gw-theming * {
+  transition: background-color 280ms ease-out, color 280ms ease-out, border-color 280ms ease-out !important;
+}
+
+.gw {
+  position: relative;
+  /* The photo's corner marks start a little outside it and move in. */
+  overflow-x: clip;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--fb);
+  /* A very long word or address wraps instead of pushing the page sideways. */
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+.gw *,
+.gw *::before,
+.gw *::after {
+  box-sizing: border-box;
+}
+/* A see-through selection, so the letters keep their own color. The boxes of
+   neighbouring lines meet edge to edge and never overlap, so they read as one shape. */
+.gw ::selection {
+  background: color-mix(in srgb, var(--acc) 34%, transparent);
+  color: var(--ink);
+}
+/* While text is selected (useSelecting), hover tints step aside so the two never stack.
+   Jump to keeps its tint, which marks the chosen row. */
+.gw[data-selecting] :is(.gw-main, .gw-page, .gw-top, .gw-footer) {
+  --hl: transparent;
+}
+/* Pictures and logos keep their own colors: a tint over a logo drew an orange box inside
+   its white tile. */
+.gw img::selection {
+  background: transparent;
+}
+/* On a solid orange button the label keeps its own color, over a shade of the button. */
+.gw .gw-solid::selection,
+.gw .gw-solid ::selection {
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+  color: var(--onacc);
+}
+.gw h1,
+.gw h2,
+.gw h3,
+.gw h4 {
+  text-wrap: balance;
+}
+.gw p {
+  text-wrap: pretty;
+}
+.gw [tabindex='-1']:focus {
+  outline: none;
+}
+.gw a {
+  color: var(--acc);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: background-color 180ms ease-out, box-shadow 180ms ease-out, color 180ms ease-out;
+}
+.gw a:focus-visible,
+.gw button:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 3px;
+}
+/* Links under the cursor get a soft highlight instead of a covering ring. */
+.gw-link:hover,
+.gw-link:focus-visible {
+  background: var(--hl);
+  box-shadow: 0 0 0 5px var(--hl);
+}
+.gw-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.gw-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.gw-skip {
+  position: fixed;
+  left: 16px;
+  top: -64px;
+  z-index: 20;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--acc);
+  color: var(--onacc) !important;
+  font-weight: 600;
+}
+.gw-skip:focus {
+  top: 16px;
+}
+
+.gw-canvas {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  /* A steady height, so iOS's sliding toolbar doesn't stretch the grid. */
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+}
+.gw-main,
+.gw-footer {
+  position: relative;
+  z-index: 2;
+  max-width: 880px;
+  margin: 0 auto;
+  padding-left: clamp(76px, 8vw, 120px);
+  padding-right: clamp(20px, 4vw, 48px);
+}
+.gw-sec {
+  padding: clamp(72px, 10vw, 132px) 0 0;
+  scroll-margin-top: 16px;
+}
+.gw-hero {
+  min-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 64px;
+}
+.gw-hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 40px 48px;
+}
+.gw-hero-text {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+.gw-name {
+  margin: 0;
+  font-family: var(--fh);
+  font-weight: 600;
+  font-size: clamp(2.875rem, 6.6vw, 6rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  /* A real space between the words, so a selection runs through it without a gap. */
+  word-spacing: 0.02em;
+}
+.gw-name-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+/* The tail of the y hangs into the second line, so the first word sits on top and the
+   second word's selection never tints it. */
+.gw-name-word:first-child {
+  position: relative;
+  z-index: 1;
+}
+.gw-tagline {
+  margin: 22px 0 0;
+  font-family: var(--fh);
+  font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+  line-height: 1.3;
+  max-width: 620px;
+}
+.gw-bio {
+  margin: 18px 0 0;
+  font-size: 1.125rem;
+  line-height: 1.65;
+  color: var(--mut);
+  max-width: 600px;
+}
+.gw-bio strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+.gw-open {
+  margin: 14px 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.gw-ctas {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.gw-photo {
+  position: relative;
+  flex: 0 1 260px;
+  max-width: 100%;
+}
+.gw-photo-img {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+/* First contact: the tagline comes into focus word by word, like a telescope
+   settling on a target, and the photo is acquired by a scanner that locks on. */
+.gw-tagline {
+  animation: gwFocus 1100ms cubic-bezier(0.16, 1, 0.3, 1) 550ms backwards;
+}
+.gw-tagline .gw-w {
+  display: inline-block;
+  animation: gwWord 800ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(550ms + var(--i) * 70ms);
+}
+@keyframes gwFocus {
+  from {
+    filter: blur(6px);
+  }
+}
+@keyframes gwWord {
+  from {
+    opacity: 0.01;
+    transform: translateY(0.12em);
+  }
+}
+.gw-hud i {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 0 solid var(--acc);
+  opacity: 0.7;
+  animation: gwLock 700ms cubic-bezier(0.16, 1, 0.3, 1) 900ms both;
+}
+.gw-hud i:nth-child(1) {
+  left: -10px;
+  top: -10px;
+  border-width: 1.5px 0 0 1.5px;
+  --dx: -10px;
+  --dy: -10px;
+}
+.gw-hud i:nth-child(2) {
+  right: -10px;
+  top: -10px;
+  border-width: 1.5px 1.5px 0 0;
+  --dx: 10px;
+  --dy: -10px;
+}
+.gw-hud i:nth-child(3) {
+  left: -10px;
+  bottom: -10px;
+  border-width: 0 0 1.5px 1.5px;
+  --dx: -10px;
+  --dy: 10px;
+}
+.gw-hud i:nth-child(4) {
+  right: -10px;
+  bottom: -10px;
+  border-width: 0 1.5px 1.5px 0;
+  --dx: 10px;
+  --dy: 10px;
+}
+@keyframes gwLock {
+  from {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+.gw-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 36%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--acc) 6%, transparent) 85%,
+    color-mix(in srgb, var(--acc) 22%, transparent) 100%
+  );
+  transform: translateY(-110%);
+  pointer-events: none;
+}
+/* The first sweep waits for the page to settle; later ones start as the photo returns. */
+.gw-photo.is-scanning .gw-scan {
+  animation: gwScan 2s cubic-bezier(0.45, 0, 0.55, 1) 1.1s 1 both;
+}
+.gw-photo.is-again.is-scanning .gw-scan {
+  animation-delay: 150ms;
+}
+@keyframes gwScan {
+  from {
+    transform: translateY(-110%);
+  }
+  to {
+    transform: translateY(290%);
+  }
+}
+
+.gw .gw-btn {
+  border-radius: 999px;
+}
+.gw-btn {
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: background-color 200ms ease-out, border-color 200ms ease-out;
+}
+.gw-btn svg {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gw-btn:hover svg {
+  transform: translateX(3px);
+}
+.gw-solid {
+  background: var(--acc);
+  color: var(--onacc) !important;
+}
+.gw-solid:hover {
+  background: var(--acc-hi);
+}
+.gw-ghost {
+  background: transparent;
+  border: 1.5px solid var(--line2);
+  color: var(--ink) !important;
+}
+.gw-ghost:hover {
+  border-color: var(--acc);
+  background: var(--hl);
+}
+
+.gw-h2 {
+  margin: 0;
+  font-family: var(--fh);
+  font-weight: 600;
+  font-size: clamp(2.125rem, 4.4vw, 3.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+/* Items a search can land on */
+.gw-ti,
+.gw-card,
+.gw-list-row,
+.gw-skill,
+.gw-edu > div {
+  scroll-margin-top: 88px;
+}
+.gw-old-anchor {
+  display: block;
+  /* Lands where the section itself does, with the same space above its heading. */
+  scroll-margin-top: calc(clamp(72px, 10vw, 132px) + 16px);
+}
+.gw-intro {
+  margin: 14px 0 0;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--mut);
+  max-width: 620px;
+}
+.gw-copied {
+  align-self: center;
+  font-size: 0.9375rem;
+  color: var(--mut);
+  overflow-wrap: anywhere;
+}
+.gw-mail {
+  overflow-wrap: anywhere;
+}
+.gw-orbit {
+  font-variant-numeric: tabular-nums;
+}
+.gw-copied-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--acc);
+  animation: gwPop 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gw-copied-ok svg {
+  stroke-dasharray: 24;
+  animation: gwTick 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+}
+@keyframes gwTick {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+/* 404: a small lost ship drifts in a slow orbit around a planet. */
+.gw-lost {
+  display: block;
+  margin-bottom: 18px;
+  color: var(--ink);
+}
+.gw-lost-ship {
+  offset-path: path('M 8 54 A 58 18 0 1 0 124 54 A 58 18 0 1 0 8 54');
+  offset-rotate: 0deg;
+  animation: gwDrift 14s linear infinite;
+}
+@keyframes gwDrift {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+.gw-muted {
+  margin: 0;
+  color: var(--mut);
+}
+.gw-intro + .gw-btn {
+  margin-top: 24px;
+}
+
+/* Work timeline: one row per role, with its years beside the dot. The year column
+   is sized in rem, so it grows with the visitor's text size. */
+.gw-tl {
+  --yr: 5.5rem;
+  position: relative;
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+}
+.gw-tl::before,
+.gw-tl::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--yr) + 29.5px);
+  top: 84px;
+  bottom: 24px;
+  width: 1px;
+  background: var(--line2);
+  transform-origin: top;
+}
+.gw-tl::after {
+  background: var(--acc);
+  opacity: 0.7;
+}
+.gw-co + .gw-co {
+  margin-top: 12px;
+}
+.gw-co-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 22px calc(var(--yr) + 42px);
+}
+.gw-co-name {
+  margin: 0;
+  font-family: var(--fh);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.gw-co-head .gw-muted {
+  margin-top: 2px;
+  font-size: 0.9375rem;
+}
+.gw-roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gw-ti {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--yr) 24px minmax(0, 1fr);
+  column-gap: 18px;
+  padding-bottom: 44px;
+}
+.gw-yr {
+  font-family: var(--fh);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+  color: var(--mut);
+}
+.gw-yr.is-current {
+  color: var(--ink);
+}
+.gw-dot {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 11px;
+  height: 11px;
+  margin: calc(0.875rem - 5.5px) auto 0;
+  border-radius: 50%;
+  background: var(--acc);
+  box-shadow: 0 0 0 4px var(--bg);
+}
+.gw-dot.is-current {
+  width: 13px;
+  height: 13px;
+  margin-top: calc(0.875rem - 6.5px);
+  background: var(--acc);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 5.5px var(--acc);
+}
+.gw-job {
+  min-width: 0;
+}
+.gw-role {
+  margin: 0;
+  font-family: var(--fh);
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.75rem;
+}
+.gw-logo {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 7px;
+  border-radius: 12px;
+  background: var(--tile);
+}
+.gw-logo.is-wide {
+  width: 96px;
+  padding: 8px 10px;
+}
+/* A logo that brings its own background fills the tile edge to edge. */
+.gw-logo.is-bleed {
+  padding: 0;
+  overflow: hidden;
+  background: var(--walmart);
+}
+.gw-logo.is-bleed img {
+  object-fit: cover;
+}
+.gw-logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.gw-when {
+  margin: 2px 0 0;
+  font-size: 0.9375rem;
+  color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+.gw-lead {
+  margin: 10px 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--mut);
+  max-width: 640px;
+}
+.gw-after {
+  margin-top: 6px;
+}
+.gw-points {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--ink);
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gw-tech {
+  margin: 10px 0 0;
+  font-size: 0.9375rem;
+  color: var(--mut);
+}
+
+/* Projects */
+.gw-feat {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 24px;
+}
+.gw-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 24px 28px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line2);
+  background: var(--card);
+  transition: border-color 220ms ease-out, background-color 220ms ease-out;
+}
+.gw-card:hover {
+  border-color: var(--acc-line);
+  background: var(--card-hover);
+}
+/* The link covers the whole card, so a click anywhere opens it. */
+.gw-card-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+}
+.gw a.gw-card-cta:focus-visible {
+  outline: none;
+}
+.gw-card-cta:focus-visible::after {
+  outline: 2px solid var(--acc);
+  outline-offset: 3px;
+}
+.gw-card:hover .gw-arrow,
+.gw-link:hover .gw-arrow {
+  transform: translateX(3px);
+}
+.gw-card-kind {
+  margin-top: 6px;
+}
+.gw-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-weight: 600;
+}
+.gw-card h3 {
+  margin: 20px 0 0;
+  font-family: var(--fh);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+.gw-card .gw-muted {
+  font-size: 0.9375rem;
+}
+.gw-card-line,
+.gw-card-result {
+  margin: 14px 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.gw-card-result {
+  margin-top: 10px;
+  font-weight: 600;
+}
+.gw-link .gw-arrow,
+.gw-card-cta .gw-arrow {
+  color: inherit;
+}
+
+/* The drawing at the top of each featured project */
+.gw-dg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  /* A drawing, not text: selected labels put small orange boxes over its shapes. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.gw-dg text {
+  fill: var(--ink);
+  font-family: var(--fb);
+  font-size: 13px;
+  font-weight: 500;
+}
+.gw-dg .gw-dg-note {
+  fill: var(--mut);
+}
+.gw-dg .gw-dg-id {
+  fill: var(--mut);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.gw-dg .gw-dg-id.is-small {
+  font-size: 9px;
+}
+.gw-dg-line,
+.gw-dg-bar,
+.gw-dg-col,
+.gw-dg-orbit,
+.gw-dg-trace,
+.gw-dg-key {
+  fill: none;
+  stroke: var(--mut);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gw-dg-bar {
+  stroke-width: 3;
+  opacity: 0.45;
+}
+.gw-dg-col {
+  stroke-width: 6;
+  stroke-linecap: butt;
+  opacity: 0.7;
+}
+.gw-dg-orbit {
+  stroke: var(--line2);
+}
+.gw-dg-dot {
+  fill: var(--mut);
+}
+.gw-dg-box {
+  fill: var(--panel);
+  stroke: var(--line2);
+  stroke-width: 1.25;
+}
+.gw-dg-trace {
+  stroke: var(--acc);
+  stroke-dasharray: 3 4;
+}
+.gw-dg-trace.is-head {
+  stroke-dasharray: none;
+}
+.is-hot .gw-dg-box {
+  stroke: var(--acc);
+}
+.gw-dg .is-hot .gw-dg-id {
+  fill: var(--acc);
+}
+.is-hot .gw-dg-key {
+  stroke: var(--acc);
+}
+.gw-list {
+  margin-top: 28px;
+}
+.gw-list-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line2);
+}
+.gw-list-head {
+  flex: 0 0 220px;
+}
+.gw-list-row h2,
+.gw-list-row h3 {
+  margin: 0;
+  font-family: var(--fh);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.gw-list-row .gw-kind {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  color: var(--mut);
+}
+/* Awards and published papers stand out from class and side projects. */
+.gw-list-row .gw-kind.is-standout {
+  font-weight: 600;
+  color: var(--ink);
+}
+.gw-list-body {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+.gw-list-row p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.gw-list-row .gw-tech {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+}
+
+/* Skills and education */
+.gw-skills {
+  margin: 32px 0 0;
+  display: grid;
+  gap: 18px;
+}
+.gw-skill {
+  display: grid;
+  grid-template-columns: minmax(0, 200px) minmax(0, 1fr);
+  gap: 6px 28px;
+}
+.gw-skills dt {
+  font-family: var(--fh);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.gw-skills dd {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--mut);
+}
+.gw-edu {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 36px;
+}
+.gw-edu h3 {
+  margin: 16px 0 0;
+  font-family: var(--fh);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.gw-edu-when {
+  margin-top: 4px !important;
+  font-size: 0.9375rem;
+}
+.gw-edu-school {
+  margin: 4px 0 0;
+  font-size: 1.0625rem;
+}
+.gw-edu-note {
+  margin-top: 10px !important;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* Rows that are whole links: writing and socials */
+.gw-writing,
+.gw-socials {
+  margin-top: 24px;
+  max-width: 720px;
+}
+.gw-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 -14px;
+  padding: 0 14px;
+}
+.gw a.gw-row {
+  border-radius: 12px;
+  color: var(--ink);
+}
+/* The divider keeps to the text column. The hover highlight reaches wider. */
+.gw-row::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  height: 1px;
+  background: var(--line2);
+}
+.gw-row:hover {
+  background: var(--hl);
+}
+/* The dividers would draw a square line across the highlight's rounded corners. */
+.gw:not([data-selecting]) .gw-row:hover::before,
+.gw:not([data-selecting]) .gw-row:hover + .gw-row::before {
+  background: transparent;
+}
+.gw-row:hover .gw-arrow {
+  transform: translateX(4px);
+  color: var(--acc);
+}
+.gw-arrow {
+  flex: none;
+  color: var(--mut);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms ease-out;
+}
+.gw-writing .gw-row {
+  padding-top: 22px;
+  padding-bottom: 22px;
+}
+.gw-row-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.gw-row-text b,
+.gw-post h2 {
+  display: block;
+  margin: 0;
+  text-wrap: pretty;
+  font-family: var(--fh);
+  font-weight: 500;
+  font-size: clamp(1.3125rem, 2.3vw, 1.75rem);
+  line-height: 1.25;
+}
+.gw-row-text span {
+  display: block;
+  text-wrap: pretty;
+  margin-top: 6px;
+  font-size: 1rem;
+  color: var(--mut);
+}
+.gw-social {
+  min-height: 60px;
+  font-size: 1.125rem;
+}
+.gw-social-icon {
+  flex: none;
+  display: flex;
+  width: 24px;
+  justify-content: center;
+}
+.gw-social b {
+  font-weight: 600;
+}
+.gw-social {
+  flex-wrap: wrap;
+}
+.gw-social-handle {
+  margin-left: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--mut);
+  font-size: 1rem;
+}
+.gw-contact {
+  padding-bottom: clamp(72px, 10vw, 120px);
+}
+.gw-socials {
+  margin-top: 28px;
+}
+.gw-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 24px;
+  padding-top: 24px;
+  padding-bottom: 40px;
+  font-size: 0.9375rem;
+  color: var(--mut);
+}
+
+/* Planet rail: one small planet per section. On wide screens every section is named,
+   quietly, with the current one in full color. */
+.gw-rail {
+  position: fixed;
+  left: clamp(10px, 1.6vw, 28px);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+}
+.gw-rail::before {
+  content: '';
+  position: absolute;
+  left: 22px;
+  top: 22px;
+  bottom: 22px;
+  width: 1px;
+  background: var(--line2);
+}
+.gw-ring {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--acc);
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+/* The ship that flies along the tab when you jump to a section. */
+.gw-rail-ship {
+  position: absolute;
+  left: 10px;
+  top: 15px;
+  z-index: 1;
+  color: var(--acc);
+  pointer-events: none;
+  animation: gwFly 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.gw-rail-ship svg {
+  display: block;
+}
+@keyframes gwFly {
+  0% {
+    opacity: 0.01;
+    transform: translateY(var(--from)) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(var(--from)) scale(1);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(var(--to)) scale(1);
+  }
+  100% {
+    opacity: 0.01;
+    transform: translateY(var(--to)) scale(0.6);
+  }
+}
+.gw-pl {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50% !important;
+}
+.gw-pl i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--dot, var(--mut));
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), background-color 240ms ease-out;
+}
+.gw-pl.is-on i {
+  background: var(--acc);
+}
+.gw-pl:hover i,
+.gw-pl:focus-visible i,
+.gw-pl:has(b:hover) i {
+  transform: scale(1.4);
+  background: var(--ink);
+}
+.gw-pl.is-on:hover i {
+  background: var(--acc);
+}
+.gw-pl b {
+  position: absolute;
+  left: 46px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--mut);
+  white-space: nowrap;
+  opacity: 0;
+  /* Never in the way of a tap on the text it covers for a moment. */
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+}
+.gw-pl.is-on b {
+  color: var(--ink);
+}
+.gw-pl:active b,
+.gw-pl:focus-visible b,
+.gw-pl.is-peek b {
+  opacity: 1;
+}
+/* Touch screens keep :hover after a tap, which would leave the name over the text. */
+@media (hover: hover) {
+  .gw-pl:hover b {
+    opacity: 1;
+  }
+}
+@media (max-width: 1100px) {
+  .gw-pl b {
+    padding: 6px 10px;
+    border: 1px solid var(--line2);
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 0.875rem;
+  }
+}
+@media (min-width: 1101px) {
+  /* Each name fills its whole 44px row, so moving the pointer up or down the tab never
+     drops into a gap between names, which made the cursor jump back and forth. */
+  .gw-pl b {
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    transform: none;
+    padding: 0 10px 0 8px;
+    opacity: 0.75;
+    background: transparent;
+    pointer-events: auto;
+    transition: opacity 180ms ease-out, color 180ms ease-out;
+  }
+  .gw-pl.is-on b {
+    opacity: 1;
+    font-weight: 600;
+  }
+  .gw-pl:hover b,
+  .gw-pl:focus-visible b {
+    opacity: 1;
+    color: var(--ink);
+  }
+}
+
+/* Jump dialog (Cmd+K) */
+.gw-jump-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line2);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 200ms ease-out;
+}
+/* Below this width the button sits over the text column, so it leaves while the
+   visitor scrolls down and comes back on the way up, or when the keyboard reaches it. */
+@media (max-width: 1120px) {
+  .gw-tools.is-away:not(:focus-within):not(:hover) {
+    transform: translateY(-76px);
+  }
+  .gw-main a,
+  .gw-main button {
+    scroll-margin-top: 76px;
+  }
+}
+.gw-jump-open:hover {
+  border-color: var(--acc);
+}
+.gw-jump-open kbd {
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--mut);
+}
+.gw-jump {
+  width: min(560px, calc(100vw - 32px));
+  --tall: min(560px, calc(100vh - 96px));
+  max-height: var(--tall);
+  margin: min(12vh, 88px) auto auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line2);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: var(--fb);
+}
+.gw-jump[open] {
+  animation: gwPop 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gw-jump::backdrop {
+  background: var(--backdrop);
+}
+.gw-jump-box {
+  display: flex;
+  flex-direction: column;
+  /* The dialog's own 1px borders come out of its height. */
+  max-height: calc(var(--tall) - 2px);
+}
+.gw-jump-top {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line2);
+}
+.gw-jump-close {
+  flex: none;
+  min-height: 44px;
+  margin-right: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--mut);
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.gw-jump-close:hover {
+  background: var(--hl);
+  color: var(--ink);
+}
+.gw-jump-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.0625rem;
+  outline: none;
+}
+.gw-jump-input::placeholder {
+  color: var(--mut);
+  opacity: 1;
+}
+.gw-jump-list {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bar) transparent;
+}
+.gw-jump-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  text-align: left;
+  cursor: pointer;
+}
+.gw-jump-item[aria-selected='true'] {
+  background: var(--hl);
+}
+.gw-jump-hint {
+  flex: 0 1 auto;
+  max-width: 45%;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-size: 0.875rem;
+  color: var(--mut);
+}
+.gw-jump-empty {
+  margin: 0;
+  padding: 14px 20px 4px;
+  overflow-wrap: anywhere;
+  color: var(--mut);
+}
+
+/* Flashlight: a small, soft beam follows the pointer over the text under it, and the
+   letters inside the beam turn the accent color. useBeam lays an accent copy of the
+   text over the real one; this masks the copy to a soft circle at the pointer. */
+.gw .gw-beam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  box-sizing: border-box;
+  margin: 0;
+  pointer-events: none;
+  user-select: none;
+  background: none;
+  -webkit-mask-image: radial-gradient(
+    circle 80px at var(--mx, -999px) var(--my, -999px),
+    #000 0%,
+    #000 30%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle 80px at var(--mx, -999px) var(--my, -999px),
+    #000 0%,
+    #000 30%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.gw .gw-beam.is-on {
+  opacity: 1;
+}
+.gw .gw-beam,
+.gw .gw-beam * {
+  color: var(--acc) !important;
+  -webkit-text-fill-color: var(--acc);
+  text-decoration-color: var(--acc);
+  animation: none !important;
+  transition-property: opacity;
+  filter: none;
+  opacity: 1;
+}
+.gw .gw-beam:not(.is-on) {
+  opacity: 0;
+}
+/* Day mode: the theme orange is nearly as dark as the ink, so lit words barely stood
+   apart. The beam uses a more vivid orange there, on the letters only, with no fill
+   behind them: 4.5:1 on the page for body text, and a brighter one for large text,
+   which needs 3:1 and stands further from the ink. */
+[data-theme='light'] .gw .gw-beam,
+[data-theme='light'] .gw .gw-beam * {
+  color: var(--beam) !important;
+  -webkit-text-fill-color: var(--beam);
+  text-decoration-color: var(--beam);
+}
+[data-theme='light'] .gw :is(h1, h2).gw-beam,
+[data-theme='light'] .gw :is(h1, h2).gw-beam * {
+  color: var(--beam-lg) !important;
+  -webkit-text-fill-color: var(--beam-lg);
+}
+/* The tagline counts as large text (24px or more) from this width up. */
+@media (min-width: 1000px) {
+  [data-theme='light'] .gw .gw-tagline.gw-beam,
+  [data-theme='light'] .gw .gw-tagline.gw-beam * {
+    color: var(--beam-lg) !important;
+    -webkit-text-fill-color: var(--beam-lg);
+  }
+}
+
+/* Hidden portal (usePortal), as AJ asked: three quick clicks on empty grid send one
+   wave through the grid that lights its lines in the theme orange as it passes, and
+   tear the grid open there. The tear, its spiral and its depth are drawn by the grid
+   itself (useGravityField). A second ship, the visitor's own from another universe,
+   rises out of the tear, flies beside the cursor with its light shining down, then
+   turns into a second tear and is gone. */
+.gw-twin {
+  position: fixed;
+  z-index: 26;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  color: var(--acc);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.gw-twin-body {
+  position: absolute;
+  left: -12px;
+  top: -7px;
+  display: block;
+}
+.gw-twin-body svg {
+  display: block;
+}
+.gw-twin .gw-disc-lights {
+  fill: var(--bg);
+}
+/* Its light: a soft cone from the underside to a faint pool, opening downward. */
+.gw-twin-light {
+  position: absolute;
+  left: -15px;
+  top: 3px;
+  width: 30px;
+  height: 52px;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  opacity: 0;
+  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms ease-out;
+}
+.gw-twin-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--acc) 50%, transparent),
+    color-mix(in srgb, var(--acc) 14%, transparent) 70%,
+    transparent
+  );
+  filter: blur(0.6px);
+}
+.gw-twin-light i {
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: -3px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--acc) 34%, transparent),
+    transparent
+  );
+}
+.gw-twin.is-lit .gw-twin-light {
+  transform: scaleY(1);
+  opacity: 1;
+  transition-delay: 80ms;
+}
+.gw-twin.is-lit .gw-twin-light::before {
+  animation: gwBeam 2.6s ease-in-out infinite;
+}
+@keyframes gwBeam {
+  50% {
+    opacity: 0.72;
+  }
+}
+/* Reduce Motion: a quiet dark portal and the second ship fade in and out in place. */
+.gw-portal {
+  position: fixed;
+  z-index: 25;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.gw-portal-core {
+  position: absolute;
+  left: -26px;
+  top: -26px;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--ink) 40%,
+    color-mix(in srgb, var(--acc) 30%, transparent) 62%,
+    transparent 72%
+  );
+  opacity: 0;
+  transition: opacity 240ms linear;
+}
+.gw-portal.is-open .gw-portal-core {
+  opacity: 0.85;
+}
+.gw-twin.is-calm {
+  transition: opacity 240ms linear;
+}
+.gw-twin.is-calm.is-out {
+  opacity: 1;
+}
+.gw-twin.is-calm .gw-twin-light {
+  transform: none;
+  transition: opacity 240ms linear;
+}
+.gw-twin.is-calm.is-lit .gw-twin-light::before {
+  animation: none;
+}
+/* Quick taps on a phone open the portal instead of zooming the page. */
+.gw {
+  touch-action: manipulation;
+}
+
+/* Cursor: a small floating disc in the accent color takes the place of the pointer. */
+.gw-astro {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+  color: var(--acc);
+}
+.gw-disc {
+  display: block;
+  margin: -7px 0 0 -12px;
+  transform: rotate(var(--tilt, 0deg));
+  transition: opacity 160ms ease-out, transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gw-disc-lights {
+  fill: var(--onacc);
+  transition: opacity 160ms ease-out;
+}
+/* Over a link the disc stays exactly at the pointer and turns faint and level, so the
+   word or icon under it stays readable. It must not slide aside or shrink: that made it
+   hop at every edge, and hang outside a small button while the button was lit. */
+.gw[data-link='1'] .gw-disc,
+.gw[data-link='solid'] .gw-disc {
+  opacity: 0.36;
+  transform: none;
+}
+.gw[data-link='1'] .gw-disc-lights,
+.gw[data-link='solid'] .gw-disc-lights {
+  opacity: 0;
+}
+/* On a solid orange button the disc goes dark. */
+.gw[data-link='solid'] .gw-disc {
+  color: var(--onacc);
+}
+.gw-disc svg {
+  display: block;
+  overflow: visible;
+}
+.gw[data-cursor='astro'] .gw-disc svg {
+  animation: gwHover 2.4s ease-in-out infinite alternate;
+}
+.gw[data-link='1'] .gw-disc svg,
+.gw[data-link='solid'] .gw-disc svg {
+  animation-play-state: paused;
+}
+@keyframes gwHover {
+  from {
+    transform: translateY(-1px);
+  }
+  to {
+    transform: translateY(1.5px);
+  }
+}
+.gw[data-cursor='astro'],
+.gw[data-cursor='astro'] * {
+  cursor: none;
+}
+.gw[data-cursor='astro'] .gw-astro {
+  opacity: 1;
+  transition: none;
+}
+
+.gw[data-cursor='astro'] .gw-jump,
+.gw[data-cursor='astro'] .gw-jump * {
+  cursor: auto;
+}
+
+/* Motion: the name rises letter by letter; sections fade up as they scroll in. Each
+   entrance starts at 1% opacity, not 0, so the browser counts the hero as painted
+   from the first frame (a faster Largest Contentful Paint) with no visible change.
+   Letters and words use "backwards", not "both": a finished animation that still holds
+   on keeps each letter on its own layer, with hairline seams between them when selected. */
+.gw-ch {
+  display: inline-block;
+  animation: gwRise 700ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.gw-fade {
+  animation: gwFade 700ms cubic-bezier(0.16, 1, 0.3, 1) 150ms both;
+}
+@keyframes gwRise {
+  from {
+    opacity: 0.01;
+    transform: translateY(0.45em);
+  }
+}
+@keyframes gwFade {
+  from {
+    opacity: 0.01;
+    transform: translateY(14px);
+  }
+}
+/* Shows which item a search landed on, then fades. */
+.gw .is-found {
+  border-radius: 12px;
+  animation: gwFound 1800ms ease-out;
+}
+@keyframes gwFound {
+  0%,
+  40% {
+    background-color: var(--hl);
+    box-shadow: 0 0 0 12px var(--hl);
+  }
+}
+@keyframes gwGrow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes gwPop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@supports (animation-timeline: view()) {
+  .gw-rv {
+    animation: gwFade linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+  .gw-tl::after {
+    animation: gwGrow linear both;
+    animation-timeline: view();
+    animation-range: cover 15% cover 75%;
+  }
+}
+
+@media (max-width: 640px) {
+  .gw-main,
+  .gw-footer {
+    padding-left: 54px;
+    padding-right: 18px;
+  }
+  .gw-rail {
+    left: 2px;
+  }
+  /* Quieter than the timeline's own orange line and dots beside it. */
+  .gw-rail::before {
+    display: none;
+  }
+  .gw-ring {
+    border-width: 1px;
+    border-color: var(--ink);
+  }
+  .gw-pl i {
+    width: 5px;
+    height: 5px;
+    opacity: 0.65;
+  }
+  .gw-pl.is-on i {
+    opacity: 1;
+    background: var(--ink);
+  }
+  .gw-hero {
+    min-height: 0;
+    padding-top: 88px;
+  }
+  .gw-ti {
+    grid-template-columns: 20px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .gw-yr {
+    display: none;
+  }
+  .gw-tl::before,
+  .gw-tl::after {
+    left: 10px;
+  }
+  .gw-co-head {
+    margin-left: 34px;
+  }
+  .gw-logo {
+    width: 44px;
+    height: 44px;
+  }
+  .gw-logo.is-wide {
+    width: 80px;
+  }
+  .gw-jump-open kbd {
+    display: none;
+  }
+  /* Only the icon shows, and screen readers still get the name. */
+  .gw-jump-open span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .gw-skill {
+    grid-template-columns: 1fr;
+  }
+  .gw-card {
+    padding: 20px 20px 14px;
+  }
+}
+/* A phone on its side, or 400% zoom: the rail can't fit, and Jump to still reaches
+   every section. */
+@media (max-height: 400px) {
+  .gw-rail {
+    display: none;
+  }
+}
+@media (prefers-contrast: more), (forced-colors: active) {
+  .gw-astro {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gw *,
+  .gw *::before,
+  .gw *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Pages besides the home page: posts, tags, past designs and 404. The grid sits still
+   behind the header and is gone by the time the reading starts. */
+.gw-inner::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 420px;
+  background: url('./grid.svg') top center / cover no-repeat;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+  mask-image: linear-gradient(to bottom, #000, transparent);
+  pointer-events: none;
+}
+.gw-top,
+.gw-page,
+.gw-inner .gw-footer {
+  position: relative;
+  max-width: 768px;
+  margin: 0 auto;
+  padding-left: 24px;
+  padding-right: 24px;
+}
+.gw-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 24px;
+  padding-top: 20px;
+}
+.gw-top-name {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--fh);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.gw-top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 -10px;
+}
+.gw-top-nav .gw-theme {
+  margin-left: 6px;
+}
+.gw-top-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 1rem;
+}
+.gw .gw-top a {
+  color: var(--ink);
+}
+.gw .gw-top a:hover {
+  background: var(--hl);
+}
+.gw-top-nav a[aria-current] {
+  font-weight: 600;
+}
+.gw-page {
+  padding-top: clamp(56px, 9vw, 104px);
+  padding-bottom: 72px;
+}
+.gw-page-head {
+  margin-bottom: 40px;
+}
+.gw-page-head h1 {
+  margin: 0;
+  font-family: var(--fh);
+  font-size: clamp(2.125rem, 5.2vw, 3.375rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.gw-page-head .gw-muted {
+  margin-top: 16px;
+  font-size: 1rem;
+}
+.gw-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  margin: 6px 0 0 -10px;
+  padding: 0;
+  list-style: none;
+}
+.gw-tags a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.gw-tags a:hover {
+  background: var(--hl);
+}
+.gw-posts,
+.gw-designs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.gw-post {
+  padding-bottom: 12px;
+}
+.gw-post .gw-row,
+.gw-onward .gw-row {
+  padding-top: 20px;
+  padding-bottom: 12px;
+}
+.gw-onward {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: 56px;
+}
+.gw-onward .gw-row {
+  align-self: stretch;
+  padding-bottom: 20px;
+}
+.gw-onward .gw-row-text span {
+  margin: 0 0 4px;
+}
+
+.gw-designs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 40px 28px;
+}
+.gw-designs li {
+  position: relative;
+}
+.gw-designs img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+}
+.gw-designs h2 {
+  margin: 14px 0 0;
+  font-family: var(--fh);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.gw-designs h2 a {
+  display: inline-block;
+  padding: 4px 0;
+}
+/* The preview picture above the name opens the same design. */
+.gw-designs h2 a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  aspect-ratio: 8 / 5;
+  border-radius: 14px;
+}
+.gw-designs li:has(h2 a:hover) img {
+  border-color: var(--acc-line);
+}
+.gw-designs h2 a:hover {
+  background: var(--hl);
+  box-shadow: 0 0 0 5px var(--hl);
+}
+.gw-designs p {
+  margin: 4px 0 0;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+/* Long text in posts */
+.gw-prose {
+  font-size: 1.125rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.gw-prose > :first-child {
+  margin-top: 0;
+}
+.gw-prose p,
+.gw-prose ul,
+.gw-prose ol,
+.gw-prose blockquote {
+  max-width: 68ch;
+  margin: 1.1em 0;
+}
+.gw-prose h2,
+.gw-prose h3 {
+  margin: 2em 0 0.6em;
+  font-family: var(--fh);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.gw-prose h2 {
+  font-size: clamp(1.5625rem, 3vw, 1.875rem);
+}
+.gw-prose h3 {
+  font-size: 1.3125rem;
+}
+.gw-prose ul,
+.gw-prose ol {
+  padding-left: 1.3em;
+}
+.gw-prose li {
+  margin: 0.45em 0;
+}
+.gw-prose li::marker {
+  color: var(--mut);
+}
+.gw-prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  /* A link that wraps gets a rounded highlight on each line, not a box cut in half. */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.gw-prose a:hover {
+  background: var(--hl);
+}
+.gw-prose blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  font-family: var(--fh);
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+.gw-prose blockquote strong {
+  font-weight: 600;
+}
+.gw-prose code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88em;
+}
+.gw-prose :not(pre) > code {
+  padding: 0.15em 0.4em;
+  border-radius: 5px;
+  background: var(--panel);
+}
+.gw-prose pre {
+  margin: 1.6em 0;
+  padding: 20px;
+  overflow-x: auto;
+  border: 1px solid var(--line2);
+  border-radius: 14px;
+  background: var(--panel);
+  line-height: 1.6;
+  scrollbar-width: thin;
+}
+.gw-prose img {
+  max-width: 100%;
+  height: auto;
+}
+.gw-prose .token.string {
+  color: var(--acc-hi);
+}
+.gw-prose .token.number,
+.gw-prose .token.boolean {
+  color: var(--acc);
+}
+.gw-prose .token.punctuation,
+.gw-prose .token.operator,
+.gw-prose .token.comment {
+  color: var(--mut);
+}

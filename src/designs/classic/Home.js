@@ -3,11 +3,12 @@ import PropTypes from 'prop-types';
 import styled from 'styled-components';
 import { Layout, Hero, About, Jobs, Featured, Projects, Contact } from '@components';
 
+// The original home page (2023 design), unchanged. Its sections live in src/components.
 const StyledMainContainer = styled.main`
   counter-reset: section;
 `;
 
-const IndexPage = ({ location }) => (
+const ClassicHome = ({ location }) => (
   <Layout location={location}>
     <StyledMainContainer className="fillHeight">
       <Hero />
@@ -20,8 +21,8 @@ const IndexPage = ({ location }) => (
   </Layout>
 );
 
-IndexPage.propTypes = {
+ClassicHome.propTypes = {
   location: PropTypes.object.isRequired,
 };
 
-export default IndexPage;
+export default ClassicHome;
