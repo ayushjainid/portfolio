@@ -1,15 +1,21 @@
 ---
-title: 'Case Study: ICG, a Self-Serve GenAI Insights Product'
+title: 'Case study: ICG, a self-serve GenAI insights product'
 description: How we made ad-sales insights self-serve, from 0 to 500+ users in under a year
 date: 2026-12-19
 draft: false
 slug: /pensieve/icg-case-study
 tags:
   - GenAI
-  - Case Study
+  - Case study
 ---
 
 ICG (Insights Collateral Generator) is a GenAI product I lead engineering on at Walmart Global Tech. It turns ad-sales data into insight decks that sales and marketing teams can generate themselves. This post covers what we built and what made it work. I've kept it to the architecture and results, not internal details.
+
+## Results
+
+- **0 → 500+ users** and **2,000+ decks** in under a year
+- **40,000+ hours saved**
+- **8x faster** deck generation
 
 ## The problem
 
@@ -38,15 +44,9 @@ I designed ICG's next, **agentic** architecture and shipped its slide preview an
 ## Reliability and support
 
 - **Catching stuck decks:** with ~1,200 decks a quarter, a stuck deck needs to be noticed quickly. I built Prometheus alerting on Grafana dashboards that catches them within 5 minutes.
-- **Data migration:** I migrated 140+ metrics and 6 full-funnel pipelines (Search impressions, Visits, GMV) to Walmart's unified customer ID.
-- **Support load:** I redesigned ticket intake and triage, which cut weekly open support tickets 90% (50 → 5). I also pushed test coverage above 85% using /oe-scan, an org-wide AI skill that checks coverage, security and deploy-gate compliance before each PR.
+- **Data migration:** I migrated 140+ metrics and 6 full-funnel pipelines (search impressions, visits and gross merchandise value) to Walmart's unified customer ID.
+- **Support load:** I redesigned ticket intake and triage, which cut weekly open support tickets 90% (50 → 5). I also pushed test coverage above 85% using an org-wide AI skill that checks coverage, security and deploy rules before each pull request.
 
 ## Adoption
 
 Building the product was half the job. With Marketing, I built an adoption dashboard that other teams now reuse, and active users grew **5x (50 → 250+)**.
-
-## Results
-
-- **0 → 500+ users** and **2,000+ decks** in under a year
-- **40,000+ hours saved**
-- **8x faster** deck generation

@@ -102,6 +102,23 @@ Logo.propTypes = {
   id: PropTypes.oneOf(Object.keys(LOGOS)).isRequired,
 };
 
+// The link under a project in the list, for projects that have something to open.
+const ProjectLink = ({ project }) =>
+  project.link ? (
+    <SmartLink className="gw-link" href={project.link}>
+      <span className="gw-sr">{project.name}: </span>
+      {project.linkText} <LinkArrow href={project.link} />
+    </SmartLink>
+  ) : null;
+
+ProjectLink.propTypes = {
+  project: PropTypes.shape({
+    name: PropTypes.string.isRequired,
+    link: PropTypes.string,
+    linkText: PropTypes.string,
+  }).isRequired,
+};
+
 // Puts keyboard focus on the heading of a section, role or project without scrolling.
 const focusHeading = el => {
   const isSection = el.tagName === 'SECTION';
@@ -295,7 +312,8 @@ const GravityHome = () => {
     data.work.map(job => ({ ...job, ...describeSpan(job.when, now) })),
   );
   const featured = data.projects.slice(0, 2);
-  const rest = data.projects.slice(2);
+  const standouts = data.projects.filter(p => p.standout);
+  const more = data.projects.slice(2).filter(p => !p.standout);
 
   return (
     <div className="gw" ref={rootRef}>
@@ -477,23 +495,35 @@ const GravityHome = () => {
             })}
           </div>
           <div className="gw-list">
-            {rest.map(p => (
+            {standouts.map(p => (
               <div key={p.id} id={`project-${p.id}`} className="gw-list-row gw-rv">
                 <div className="gw-list-head">
                   <h3>{p.name}</h3>
-                  <p className={`gw-kind${p.standout ? ' is-standout' : ''}`}>
+                  <p className="gw-kind is-standout">
                     {p.kind} · {p.year}
                   </p>
                 </div>
                 <div className="gw-list-body">
                   <p>{p.line}</p>
                   <p className="gw-tech">{p.tech}</p>
-                  {p.link && (
-                    <SmartLink className="gw-link" href={p.link}>
-                      <span className="gw-sr">{p.name}: </span>
-                      {p.linkText} <LinkArrow href={p.link} />
-                    </SmartLink>
-                  )}
+                  <ProjectLink project={p} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <h3 className="gw-more-title gw-rv">More projects</h3>
+          <div className="gw-list is-more">
+            {more.map(p => (
+              <div key={p.id} id={`project-${p.id}`} className="gw-list-row gw-rv">
+                <div className="gw-list-head">
+                  <h4>{p.name}</h4>
+                  <p className="gw-kind">
+                    {p.kind} · {p.year}
+                  </p>
+                </div>
+                <div className="gw-list-body">
+                  <p>{p.line}</p>
+                  <ProjectLink project={p} />
                 </div>
               </div>
             ))}

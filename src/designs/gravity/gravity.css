@@ -53,6 +53,23 @@
   --walmart: #0153e3;
   --tile: #fff;
   --backdrop: rgba(5, 8, 18, 0.6);
+  /* The type scale. Every text size on the site is one of these, named for its job, and
+     DESIGN.md records them. Add no size without a job the others can't do. */
+  --t-name: clamp(2.875rem, 6.6vw, 6rem);
+  --t-title: clamp(2.125rem, 4.4vw, 3.5rem);
+  --t-head: clamp(1.5rem, 2.4vw, 1.875rem);
+  --t-sub: clamp(1.25rem, 2vw, 1.5rem);
+  --t-item: 1.25rem;
+  --t-large: 1.125rem;
+  --t-body: 1rem;
+  --t-small: 0.9375rem;
+  --t-tiny: 0.875rem;
+  /* Corners: small marks and links, rows and tiles, cards, the photo. */
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-card: 16px;
+  --r-photo: 20px;
+  --r-pill: 999px;
   --fh: 'Funnel Display', 'Funnel Display Fallback', system-ui, sans-serif;
   --fb: 'Funnel Sans', 'Funnel Sans Fallback', system-ui, sans-serif;
   background: var(--bg);
@@ -94,10 +111,6 @@
 .gw-html[data-theme='light'] .gw-logo:not(.is-bleed) {
   box-shadow: inset 0 0 0 1px var(--line2);
 }
-/* The header grid on inner pages is drawn in light lines; turn them dark. */
-.gw-html[data-theme='light'] .gw-inner::before {
-  filter: invert(1);
-}
 /* Text on the hover tint goes a shade deeper, so it keeps 4.5:1 there. */
 .gw-html[data-theme='light'] .gw-link:hover,
 .gw-html[data-theme='light'] .gw-link:focus-visible,
@@ -121,10 +134,8 @@
   border-color: var(--acc);
 }
 /* Faded ink loses contrast faster on paper than pale text does at night. */
-@media (min-width: 1101px) {
-  .gw-html[data-theme='light'] .gw-pl:not(.is-on):not(:hover):not(:focus-visible) b {
-    opacity: 0.9;
-  }
+.gw-html[data-theme='light'] .gw-pl:not(.is-on):not(:hover):not(:focus-visible) b {
+  opacity: 0.9;
 }
 .gw-html[data-theme='light'] .gw-pl i {
   opacity: 1;
@@ -187,7 +198,7 @@
   width: 44px;
   height: 44px;
   padding: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   border: 1px solid var(--line2);
   background: var(--bg);
   color: var(--ink);
@@ -265,7 +276,9 @@
 .gw h4 {
   text-wrap: balance;
 }
-.gw p {
+.gw p,
+.gw li,
+.gw dd {
   text-wrap: pretty;
 }
 .gw [tabindex='-1']:focus {
@@ -274,7 +287,7 @@
 .gw a {
   color: var(--acc);
   text-decoration: none;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   transition: background-color 180ms ease-out, box-shadow 180ms ease-out, color 180ms ease-out;
 }
 .gw a:focus-visible,
@@ -293,7 +306,7 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  font-size: 1rem;
+  font-size: var(--t-body);
   font-weight: 600;
 }
 
@@ -311,7 +324,7 @@
   top: -64px;
   z-index: 20;
   padding: 12px 16px;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: var(--acc);
   color: var(--onacc) !important;
   font-weight: 600;
@@ -364,7 +377,7 @@
   margin: 0;
   font-family: var(--fh);
   font-weight: 600;
-  font-size: clamp(2.875rem, 6.6vw, 6rem);
+  font-size: var(--t-name);
   line-height: 0.98;
   letter-spacing: -0.03em;
   /* A real space between the words, so a selection runs through it without a gap. */
@@ -383,13 +396,13 @@
 .gw-tagline {
   margin: 22px 0 0;
   font-family: var(--fh);
-  font-size: clamp(1.375rem, 2.4vw, 1.875rem);
+  font-size: var(--t-head);
   line-height: 1.3;
   max-width: 620px;
 }
 .gw-bio {
   margin: 18px 0 0;
-  font-size: 1.125rem;
+  font-size: var(--t-large);
   line-height: 1.65;
   color: var(--mut);
   max-width: 600px;
@@ -400,7 +413,7 @@
 }
 .gw-open {
   margin: 14px 0 0;
-  font-size: 1.0625rem;
+  font-size: var(--t-body);
   line-height: 1.6;
 }
 .gw-ctas {
@@ -416,7 +429,7 @@
 }
 .gw-photo-img {
   position: relative;
-  border-radius: 20px;
+  border-radius: var(--r-photo);
   overflow: hidden;
 }
 
@@ -515,7 +528,7 @@
 }
 
 .gw .gw-btn {
-  border-radius: 999px;
+  border-radius: var(--r-pill);
 }
 .gw-btn {
   font-family: inherit;
@@ -525,9 +538,9 @@
   gap: 10px;
   min-height: 50px;
   padding: 0 22px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font-weight: 600;
-  font-size: 1rem;
+  font-size: var(--t-body);
   transition: background-color 200ms ease-out, border-color 200ms ease-out;
 }
 .gw-btn svg {
@@ -557,7 +570,7 @@
   margin: 0;
   font-family: var(--fh);
   font-weight: 600;
-  font-size: clamp(2.125rem, 4.4vw, 3.5rem);
+  font-size: var(--t-title);
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -576,14 +589,14 @@
 }
 .gw-intro {
   margin: 14px 0 0;
-  font-size: 1.125rem;
+  font-size: var(--t-large);
   line-height: 1.6;
   color: var(--mut);
   max-width: 620px;
 }
 .gw-copied {
   align-self: center;
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
   color: var(--mut);
   overflow-wrap: anywhere;
 }
@@ -673,13 +686,13 @@
 .gw-co-name {
   margin: 0;
   font-family: var(--fh);
-  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-size: var(--t-sub);
   font-weight: 600;
   line-height: 1.2;
 }
 .gw-co-head .gw-muted {
   margin-top: 2px;
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
 }
 .gw-roles {
   list-style: none;
@@ -695,7 +708,7 @@
 }
 .gw-yr {
   font-family: var(--fh);
-  font-size: 1rem;
+  font-size: var(--t-body);
   font-weight: 600;
   line-height: 1.75rem;
   font-variant-numeric: tabular-nums;
@@ -730,7 +743,7 @@
 .gw-role {
   margin: 0;
   font-family: var(--fh);
-  font-size: 1.1875rem;
+  font-size: var(--t-large);
   font-weight: 600;
   line-height: 1.75rem;
 }
@@ -742,7 +755,7 @@
   width: 52px;
   height: 52px;
   padding: 7px;
-  border-radius: 12px;
+  border-radius: var(--r-md);
   background: var(--tile);
 }
 .gw-logo.is-wide {
@@ -766,13 +779,13 @@
 }
 .gw-when {
   margin: 2px 0 0;
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
   color: var(--mut);
   font-variant-numeric: tabular-nums;
 }
 .gw-lead {
   margin: 10px 0 0;
-  font-size: 1rem;
+  font-size: var(--t-body);
   line-height: 1.6;
   color: var(--mut);
   max-width: 640px;
@@ -783,7 +796,7 @@
 .gw-points {
   margin: 10px 0 0;
   padding-left: 20px;
-  font-size: 1rem;
+  font-size: var(--t-body);
   line-height: 1.6;
   color: var(--ink);
   max-width: 640px;
@@ -793,7 +806,7 @@
 }
 .gw-tech {
   margin: 10px 0 0;
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
   color: var(--mut);
 }
 
@@ -801,7 +814,7 @@
 .gw-feat {
   margin-top: 36px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
   gap: 24px;
 }
 .gw-card {
@@ -810,7 +823,7 @@
   flex-direction: column;
   align-items: flex-start;
   padding: 24px 28px 18px;
-  border-radius: 16px;
+  border-radius: var(--r-card);
   border: 1px solid var(--line2);
   background: var(--card);
   transition: border-color 220ms ease-out, background-color 220ms ease-out;
@@ -824,7 +837,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 16px;
+  border-radius: var(--r-card);
 }
 .gw a.gw-card-cta:focus-visible {
   outline: none;
@@ -852,17 +865,17 @@
 .gw-card h3 {
   margin: 20px 0 0;
   font-family: var(--fh);
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-size: var(--t-head);
   font-weight: 600;
   line-height: 1.15;
 }
 .gw-card .gw-muted {
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
 }
 .gw-card-line,
 .gw-card-result {
   margin: 14px 0 0;
-  font-size: 1.0625rem;
+  font-size: var(--t-body);
   line-height: 1.6;
 }
 .gw-card-result {
@@ -878,6 +891,8 @@
 .gw-dg {
   display: block;
   width: 100%;
+  /* One card per row makes the card wide; the drawing keeps its scale. */
+  max-width: 400px;
   height: auto;
   overflow: visible;
   /* A drawing, not text: selected labels put small orange boxes over its shapes. */
@@ -887,7 +902,8 @@
 .gw-dg text {
   fill: var(--ink);
   font-family: var(--fb);
-  font-size: 13px;
+  /* Drawing units, not page pixels: a card shows these at about 85%. */
+  font-size: 14px;
   font-weight: 500;
 }
 .gw-dg .gw-dg-note {
@@ -895,11 +911,11 @@
 }
 .gw-dg .gw-dg-id {
   fill: var(--mut);
-  font-size: 11.5px;
+  font-size: 12.5px;
   font-weight: 600;
 }
 .gw-dg .gw-dg-id.is-small {
-  font-size: 9px;
+  font-size: 10px;
 }
 .gw-dg-line,
 .gw-dg-bar,
@@ -963,17 +979,22 @@
   flex: 0 0 220px;
 }
 .gw-list-row h2,
-.gw-list-row h3 {
+.gw-list-row h3,
+.gw-list-row h4 {
   margin: 0;
   font-family: var(--fh);
-  font-size: 1.25rem;
+  font-size: var(--t-item);
   font-weight: 600;
   line-height: 1.3;
 }
 .gw-list-row .gw-kind {
   margin-top: 4px;
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
   color: var(--mut);
+}
+/* A smaller name in the short rows. */
+.gw-list-row h4 {
+  font-size: var(--t-large);
 }
 /* Awards and published papers stand out from class and side projects. */
 .gw-list-row .gw-kind.is-standout {
@@ -986,12 +1007,31 @@
 }
 .gw-list-row p {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--t-body);
   line-height: 1.6;
 }
 .gw-list-row .gw-tech {
   margin-top: 6px;
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
+}
+
+/* The projects under "More projects": the same row, shorter and quieter, so the papers and
+   the award above keep the weight. */
+.gw-more-title {
+  margin: 44px 0 0;
+  font-family: var(--fh);
+  font-size: var(--t-sub);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.gw-list.is-more {
+  margin-top: 16px;
+}
+.gw-list.is-more .gw-list-row {
+  padding: 14px 0;
+}
+.gw-list.is-more .gw-list-body {
+  color: var(--mut);
 }
 
 /* Skills and education */
@@ -1007,13 +1047,13 @@
 }
 .gw-skills dt {
   font-family: var(--fh);
-  font-size: 1.125rem;
+  font-size: var(--t-large);
   font-weight: 600;
   line-height: 1.4;
 }
 .gw-skills dd {
   margin: 0;
-  font-size: 1.0625rem;
+  font-size: var(--t-body);
   line-height: 1.6;
   color: var(--mut);
 }
@@ -1026,21 +1066,21 @@
 .gw-edu h3 {
   margin: 16px 0 0;
   font-family: var(--fh);
-  font-size: 1.5rem;
+  font-size: var(--t-sub);
   font-weight: 600;
   line-height: 1.2;
 }
 .gw-edu-when {
   margin-top: 4px !important;
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
 }
 .gw-edu-school {
   margin: 4px 0 0;
-  font-size: 1.0625rem;
+  font-size: var(--t-body);
 }
 .gw-edu-note {
   margin-top: 10px !important;
-  font-size: 1rem;
+  font-size: var(--t-body);
   line-height: 1.6;
 }
 
@@ -1059,7 +1099,7 @@
   padding: 0 14px;
 }
 .gw a.gw-row {
-  border-radius: 12px;
+  border-radius: var(--r-md);
   color: var(--ink);
 }
 /* The divider keeps to the text column. The hover highlight reaches wider. */
@@ -1104,19 +1144,19 @@
   text-wrap: pretty;
   font-family: var(--fh);
   font-weight: 500;
-  font-size: clamp(1.3125rem, 2.3vw, 1.75rem);
+  font-size: var(--t-sub);
   line-height: 1.25;
 }
 .gw-row-text span {
   display: block;
   text-wrap: pretty;
   margin-top: 6px;
-  font-size: 1rem;
+  font-size: var(--t-body);
   color: var(--mut);
 }
 .gw-social {
   min-height: 60px;
-  font-size: 1.125rem;
+  font-size: var(--t-large);
 }
 .gw-social-icon {
   flex: none;
@@ -1135,7 +1175,7 @@
   min-width: 0;
   overflow-wrap: anywhere;
   color: var(--mut);
-  font-size: 1rem;
+  font-size: var(--t-body);
 }
 .gw-contact {
   padding-bottom: clamp(72px, 10vw, 120px);
@@ -1151,7 +1191,7 @@
   gap: 8px 24px;
   padding-top: 24px;
   padding-bottom: 40px;
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
   color: var(--mut);
 }
 /* The signature leads and shares its line with the link; the small facts sit on a line
@@ -1254,77 +1294,72 @@
 .gw-pl.is-on:hover i {
   background: var(--acc);
 }
+/* Every name fills its whole 44px row, so moving the pointer up or down the tab never
+   drops into a gap between names, which made the cursor jump back and forth. */
 .gw-pl b {
   position: absolute;
   left: 46px;
-  top: 50%;
-  transform: translateY(-50%);
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: var(--bg);
-  font-size: 0.8125rem;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 10px 0 8px;
+  border-radius: var(--r-sm);
+  font-size: var(--t-tiny);
   font-weight: 500;
   color: var(--mut);
   white-space: nowrap;
-  opacity: 0;
-  /* Never in the way of a tap on the text it covers for a moment. */
-  pointer-events: none;
-  transition: opacity 180ms ease-out;
+  opacity: 0.75;
+  transition: opacity 180ms ease-out, color 180ms ease-out;
 }
 .gw-pl.is-on b {
+  opacity: 1;
+  font-weight: 600;
   color: var(--ink);
 }
-.gw-pl:active b,
-.gw-pl:focus-visible b,
-.gw-pl.is-peek b {
+.gw-pl:hover b,
+.gw-pl:focus-visible b {
   opacity: 1;
+  color: var(--ink);
 }
-/* Touch screens keep :hover after a tap, which would leave the name over the text. */
-@media (hover: hover) {
-  .gw-pl:hover b {
-    opacity: 1;
-  }
-}
-@media (max-width: 1100px) {
-  .gw-pl b {
-    padding: 6px 10px;
-    border: 1px solid var(--line2);
-    background: var(--panel);
-    color: var(--ink);
-    font-size: 0.875rem;
+/* A name never sits on the text (DESIGN.md, rule 10). Wide windows have a margin that
+   holds the names. As the window narrows, the text keeps 156px clear for them. */
+@media (min-width: 641px) {
+  .gw-main,
+  .gw-footer {
+    padding-left: max(clamp(76px, 8vw, 120px), 156px - max(0px, 50vw - 440px));
   }
 }
-@media (min-width: 1101px) {
-  /* Each name fills its whole 44px row, so moving the pointer up or down the tab never
-     drops into a gap between names, which made the cursor jump back and forth. */
-  .gw-pl b {
-    top: 0;
-    bottom: 0;
-    display: flex;
-    align-items: center;
-    transform: none;
-    padding: 0 10px 0 8px;
-    opacity: 0.75;
-    background: transparent;
-    pointer-events: auto;
-    transition: opacity 180ms ease-out, color 180ms ease-out;
-  }
-  .gw-pl.is-on b {
-    opacity: 1;
-    font-weight: 600;
-  }
-  .gw-pl:hover b,
-  .gw-pl:focus-visible b {
-    opacity: 1;
-    color: var(--ink);
+/* Keeps the name clear of the buttons at the top right when the window is short. */
+@media (min-width: 641px) and (max-width: 1120px) {
+  .gw-hero {
+    padding-top: 88px;
   }
 }
-/* Phones, upright or on their side, and touch tablets: the text starts right beside the
-   tab, so a name would sit on top of it. Only the dots show. Each link keeps its name
-   for screen readers, and Jump to lists every section by name. */
+/* The photo stays beside the introduction in a narrow window. */
+@media (min-width: 760px) and (max-width: 1000px) {
+  .gw-hero-row {
+    gap: 40px;
+  }
+  .gw-hero-text {
+    flex-basis: 320px;
+  }
+  .gw-photo {
+    flex-basis: 220px;
+  }
+}
+/* Phones, upright or on their side, and touch tablets: there is no room to spare beside
+   the text, so only the dots show. Each link keeps its name for screen readers, and Jump
+   to lists every section by name. */
 @media (max-width: 640px), (max-width: 1100px) and (hover: none) and (pointer: coarse) {
   .gw-pl b {
     display: none;
+  }
+}
+@media (min-width: 641px) and (max-width: 1100px) and (hover: none) and (pointer: coarse) {
+  .gw-main,
+  .gw-footer {
+    padding-left: clamp(76px, 8vw, 120px);
   }
 }
 
@@ -1335,12 +1370,12 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   border: 1px solid var(--line2);
   background: var(--bg);
   color: var(--ink);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: var(--t-tiny);
   cursor: pointer;
   transition: border-color 200ms ease-out;
 }
@@ -1360,7 +1395,7 @@
 }
 .gw-jump-open kbd {
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: var(--t-tiny);
   color: var(--mut);
 }
 .gw-jump {
@@ -1371,7 +1406,7 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--line2);
-  border-radius: 16px;
+  border-radius: var(--r-card);
   background: var(--panel);
   color: var(--ink);
   font-family: var(--fb);
@@ -1399,11 +1434,11 @@
   margin-right: 8px;
   padding: 0 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: transparent;
   color: var(--mut);
   font: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
   cursor: pointer;
 }
 .gw-jump-close:hover {
@@ -1419,8 +1454,20 @@
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 1.0625rem;
+  font-size: var(--t-body);
   outline: none;
+}
+/* The browser's own clear mark is a bold white cross; this one matches the icons. */
+.gw-jump-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0 4px 0 8px;
+  background: var(--mut);
+  -webkit-mask: var(--x) center / contain no-repeat;
+  mask: var(--x) center / contain no-repeat;
+  --x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
 }
 .gw-jump-input::placeholder {
   color: var(--mut);
@@ -1445,11 +1492,11 @@
   min-height: 44px;
   padding: 6px 12px;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--r-md);
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--t-body);
   text-align: left;
   cursor: pointer;
 }
@@ -1461,7 +1508,7 @@
   max-width: 45%;
   overflow-wrap: anywhere;
   text-align: right;
-  font-size: 0.875rem;
+  font-size: var(--t-tiny);
   color: var(--mut);
 }
 .gw-jump-empty {
@@ -1759,7 +1806,7 @@
 }
 /* Shows which item a search landed on, then fades. */
 .gw .is-found {
-  border-radius: 12px;
+  border-radius: var(--r-md);
   animation: gwFound 1800ms ease-out;
 }
 @keyframes gwFound {
@@ -1822,6 +1869,14 @@
   .gw-hero {
     min-height: 0;
     padding-top: 88px;
+  }
+  /* Both buttons of the first screen fit on one row from 375px up. */
+  .gw-hero .gw-ctas {
+    gap: 8px;
+  }
+  .gw-hero .gw-btn {
+    padding: 0 16px;
+    gap: 8px;
   }
   .gw-ti {
     grid-template-columns: 20px minmax(0, 1fr);
@@ -1890,9 +1945,20 @@
   position: absolute;
   inset: 0 0 auto;
   height: 420px;
-  background: url('./grid.svg') top center / cover no-repeat;
-  -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
-  mask-image: linear-gradient(to bottom, #000, transparent);
+  /* The drawing is a mask over the ink color, not a picture. It takes the color of either
+     mode, and browsers don't count it as the page's largest paint, which it delayed on
+     phones from 0.9 to 3 seconds. */
+  background: var(--ink);
+  -webkit-mask-image: url('./grid.svg'), linear-gradient(to bottom, #000, transparent);
+  mask-image: url('./grid.svg'), linear-gradient(to bottom, #000, transparent);
+  -webkit-mask-position: top center;
+  mask-position: top center;
+  -webkit-mask-size: cover, 100% 100%;
+  mask-size: cover, 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
   pointer-events: none;
 }
 .gw-top,
@@ -1917,7 +1983,7 @@
   align-items: center;
   min-height: 44px;
   font-family: var(--fh);
-  font-size: 1.25rem;
+  font-size: var(--t-item);
   font-weight: 600;
   line-height: 1.25;
 }
@@ -1935,13 +2001,48 @@
   align-items: center;
   min-height: 44px;
   padding: 0 10px;
-  font-size: 1rem;
+  font-size: var(--t-body);
 }
 .gw .gw-top a {
   color: var(--ink);
 }
 .gw .gw-top a:hover {
   background: var(--hl);
+}
+/* On a phone the name and the day or night switch share the first row, and all five links
+   the second, in place of three uneven rows. */
+@media (max-width: 640px) {
+  .gw-top-nav {
+    flex: 1 0 100%;
+    justify-content: space-between;
+    margin: 0 -8px;
+  }
+  .gw-top-nav a {
+    padding: 0 8px;
+  }
+  .gw-top-nav .gw-theme {
+    position: absolute;
+    right: 24px;
+    top: 20px;
+  }
+}
+@media (max-width: 389px) {
+  .gw-top-nav {
+    margin: 0 -6px;
+  }
+  .gw-top-nav a {
+    padding: 0 6px;
+    font-size: var(--t-small);
+  }
+}
+@media (max-width: 340px) {
+  .gw-top-nav {
+    margin: 0 -4px;
+  }
+  .gw-top-nav a {
+    padding: 0 4px;
+    font-size: var(--t-tiny);
+  }
 }
 .gw-top-nav a[aria-current] {
   font-weight: 600;
@@ -1956,14 +2057,14 @@
 .gw-page-head h1 {
   margin: 0;
   font-family: var(--fh);
-  font-size: clamp(2.125rem, 5.2vw, 3.375rem);
+  font-size: var(--t-title);
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
 .gw-page-head .gw-muted {
   margin-top: 16px;
-  font-size: 1rem;
+  font-size: var(--t-body);
 }
 .gw-tags {
   display: flex;
@@ -1978,7 +2079,7 @@
   align-items: center;
   min-height: 44px;
   padding: 0 10px;
-  font-size: 0.9375rem;
+  font-size: var(--t-small);
   font-weight: 600;
 }
 .gw-tags a:hover {
@@ -2028,18 +2129,19 @@
   aspect-ratio: 8 / 5;
   object-fit: cover;
   border: 1px solid var(--line2);
-  border-radius: 14px;
+  border-radius: var(--r-md);
 }
 .gw-designs h2 {
-  margin: 14px 0 0;
+  margin: 6px 0 0;
   font-family: var(--fh);
-  font-size: 1.5rem;
+  font-size: var(--t-sub);
   font-weight: 600;
   line-height: 1.2;
 }
 .gw-designs h2 a {
-  display: inline-block;
-  padding: 4px 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 /* The preview picture above the name opens the same design. */
 .gw-designs h2 a::before {
@@ -2049,7 +2151,7 @@
   right: 0;
   top: 0;
   aspect-ratio: 8 / 5;
-  border-radius: 14px;
+  border-radius: var(--r-md);
 }
 .gw-designs li:has(h2 a:hover) img {
   border-color: var(--acc-line);
@@ -2059,14 +2161,14 @@
   box-shadow: 0 0 0 5px var(--hl);
 }
 .gw-designs p {
-  margin: 4px 0 0;
-  font-size: 1rem;
+  margin: 0;
+  font-size: var(--t-body);
   line-height: 1.55;
 }
 
 /* Long text in posts */
 .gw-prose {
-  font-size: 1.125rem;
+  font-size: var(--t-large);
   line-height: 1.7;
   overflow-wrap: break-word;
 }
@@ -2089,10 +2191,10 @@
   letter-spacing: -0.01em;
 }
 .gw-prose h2 {
-  font-size: clamp(1.5625rem, 3vw, 1.875rem);
+  font-size: var(--t-head);
 }
 .gw-prose h3 {
-  font-size: 1.3125rem;
+  font-size: var(--t-sub);
 }
 .gw-prose ul,
 .gw-prose ol {
@@ -2119,7 +2221,7 @@
   margin-left: 0;
   margin-right: 0;
   font-family: var(--fh);
-  font-size: 1.5rem;
+  font-size: var(--t-sub);
   line-height: 1.4;
 }
 .gw-prose blockquote strong {
@@ -2131,7 +2233,7 @@
 }
 .gw-prose :not(pre) > code {
   padding: 0.15em 0.4em;
-  border-radius: 5px;
+  border-radius: var(--r-sm);
   background: var(--panel);
 }
 .gw-prose pre {
@@ -2139,7 +2241,7 @@
   padding: 20px;
   overflow-x: auto;
   border: 1px solid var(--line2);
-  border-radius: 14px;
+  border-radius: var(--r-md);
   background: var(--panel);
   line-height: 1.6;
   scrollbar-width: thin;
@@ -2159,4 +2261,83 @@
 .gw-prose .token.operator,
 .gw-prose .token.comment {
   color: var(--mut);
+}
+
+/* On paper, or saved as a PDF: ink on white. Browsers leave out the page background, so
+   night mode's pale text would come out nearly invisible. */
+@page {
+  margin: 16mm;
+}
+@media print {
+  .gw-html,
+  .gw-html[data-theme='light'] {
+    --bg: #fff;
+    --ink: #141a2e;
+    --mut: #525b74;
+    --acc: #8c4409;
+    --acc-hi: #8c4409;
+    --line2: rgba(20, 26, 46, 0.24);
+    --card: #fff;
+    --panel: #fff;
+    color-scheme: light;
+  }
+  .gw *,
+  .gw *::before,
+  .gw *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .gw-canvas,
+  .gw-rail,
+  .gw-tools,
+  .gw-astro,
+  .gw-skip,
+  .gw-hud,
+  .gw-top-nav,
+  .gw-onward,
+  .gw-ctas,
+  .gw-inner::before {
+    display: none !important;
+  }
+  .gw-main,
+  .gw-page,
+  .gw-top,
+  .gw-footer,
+  .gw-inner .gw-footer {
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .gw-sec {
+    padding-top: 36px;
+  }
+  .gw-hero {
+    min-height: 0;
+    padding-top: 0;
+  }
+  .gw-page {
+    padding-top: 24px;
+  }
+  .gw h1,
+  .gw h2,
+  .gw h3,
+  .gw h4 {
+    break-after: avoid;
+  }
+  .gw-ti,
+  .gw-card,
+  .gw-list-row,
+  .gw-skill,
+  .gw-prose li,
+  .gw-prose pre {
+    break-inside: avoid;
+  }
+  .gw-prose pre {
+    white-space: pre-wrap;
+  }
+  .gw-dot,
+  .gw-tl::before {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 }

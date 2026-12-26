@@ -7,8 +7,7 @@ import { PostRow } from './parts';
 const Tag = ({ data, pageContext }) => (
   <Shell title={`Posts tagged ${pageContext.tag}`}>
     <header className="gw-page-head">
-      <h1>{pageContext.tag}</h1>
-      <p className="gw-intro">Posts with this tag.</p>
+      <h1>Posts about {pageContext.tag}</h1>
     </header>
     <ul className="gw-posts">
       {data.allMarkdownRemark.edges.map(({ node }) => (

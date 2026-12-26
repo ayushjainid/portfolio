@@ -19,18 +19,47 @@ colors:
   day-beam: '#b8500a'
   day-beam-large: '#c96200'
 typography:
-  display:
+  name:
     fontFamily: 'Funnel Display, system-ui, sans-serif'
     fontSize: 'clamp(2.875rem, 6.6vw, 6rem)'
     fontWeight: 600
+  title:
+    fontFamily: 'Funnel Display, system-ui, sans-serif'
+    fontSize: 'clamp(2.125rem, 4.4vw, 3.5rem)'
+    fontWeight: 600
+  head:
+    fontFamily: 'Funnel Display, system-ui, sans-serif'
+    fontSize: 'clamp(1.5rem, 2.4vw, 1.875rem)'
+    fontWeight: 600
+  sub:
+    fontFamily: 'Funnel Display, system-ui, sans-serif'
+    fontSize: 'clamp(1.25rem, 2vw, 1.5rem)'
+    fontWeight: 600
+  item:
+    fontFamily: 'Funnel Display, system-ui, sans-serif'
+    fontSize: '1.25rem'
+    fontWeight: 600
+  large:
+    fontFamily: 'Funnel Sans, system-ui, sans-serif'
+    fontSize: '1.125rem'
+    fontWeight: 400
   body:
     fontFamily: 'Funnel Sans, system-ui, sans-serif'
     fontSize: '1rem'
     fontWeight: 400
+  small:
+    fontFamily: 'Funnel Sans, system-ui, sans-serif'
+    fontSize: '0.9375rem'
+    fontWeight: 400
+  tiny:
+    fontFamily: 'Funnel Sans, system-ui, sans-serif'
+    fontSize: '0.875rem'
+    fontWeight: 500
 rounded:
   sm: '6px'
   md: '12px'
-  lg: '20px'
+  card: '16px'
+  photo: '20px'
   pill: '999px'
 components:
   button-primary:
@@ -59,6 +88,23 @@ use the token, never a hard-coded value.
 
 Funnel Display for the name and headings, Funnel Sans for everything else, both
 self-hosted. Numbers that change while you watch use tabular figures.
+
+Nine sizes, each named for its job (`--t-*` in `gravity.css`):
+
+| Token       | Used for                                                       |
+| ----------- | -------------------------------------------------------------- |
+| `--t-name`  | AJ's name on the first screen, nothing else                    |
+| `--t-title` | Section titles and page titles                                 |
+| `--t-head`  | The tagline, the two featured projects, headings inside a post |
+| `--t-sub`   | Companies, degrees, post titles, "More projects"               |
+| `--t-item`  | Project rows, the name in the header of inner pages            |
+| `--t-large` | Introductions, job titles, skill groups, post text             |
+| `--t-body`  | Everything else you read                                       |
+| `--t-small` | Dates, tools used, tags, the footer                            |
+| `--t-tiny`  | Section names in the side tab, hints, Jump to                  |
+
+Text inside a drawing is sized in the drawing's own units, and code inside a sentence is
+0.88em of the text around it. Corners have their own five steps (`--r-*`).
 
 ## Motion
 
@@ -136,10 +182,12 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
 9. **Every page uses this design.** Case studies, posts, tags, 404 and Past designs
    match the home page, and the home page ships none of the Classic design's code.
    **[Finding]**
-10. **Fixed controls never cover the text column** at any width, from 390px phones up.
+10. **Fixed controls never cover the text column** at any width, from 320px phones up.
     That includes labels that appear only for a moment: scroll through every section
     and tap every dot on a phone, upright and on its side, because a still picture of
-    the page misses them. **[Finding]**
+    the page misses them. **[Finding]** Check narrow windows with a mouse too (641 to
+    1100px): names used to pop up over the text there. The names now stay beside the text
+    at every width that shows them, because the column keeps 156px clear on its left.
 11. **Links say where they go**, and an arrow alone is never the label. **[Finding]**
 12. **Use real achievements, not internal code names**, and spell out product names
     the first time (ICG is Insights Collateral Generator, WAMM is Walmart Ad Mix
@@ -232,6 +280,7 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
 
 27. **The logo is Hull panels, and it is AJ's name. [AJ]** AY sits over USH as five ship
     plates in one square, with the A in the accent color.
+
     - The letters sit on a 28-unit grid: rows of 13, gaps of 2, and the same 1.7 cut on
       the four outer corners. Redraw on that grid, never by eye.
     - On a see-through background it uses the ink and accent of the mode it sits on
@@ -245,8 +294,30 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
       Force the redirect (`301!`): Netlify's build cache keeps serving a deleted file, and
       a plain redirect never fires while the file exists. **[Finding]**
 
+28. **Use the nine text sizes and five corner sizes. [Finding]** Pick by the job in the
+    Typography table, never by eye. The site had grown to 23 sizes, many 1px apart, so
+    neighbours looked nearly the same instead of clearly different.
+29. **Projects have three weights. [Finding]** Two cards, then full rows for papers and
+    awards (`standout` in `data.js`), then short, quiet rows under "More projects". A new
+    project starts in the last group unless it has outside proof.
+30. **Results come first in a case study**, right after the introduction, because many
+    readers see one screen. **[Finding]**
+31. **One name for one thing. [Finding]** Titles use sentence case, a post has the same
+    title everywhere, spelling is American, and a Walmart tool or metric that an outsider
+    can't know is described in place of its name.
+32. **Pages print. [Finding]** Browsers leave out the page background, so night mode's pale
+    text came out nearly invisible on paper and in saved PDFs. The print styles at the end
+    of `gravity.css` use ink on white and hide the grid, side tab and buttons. Print the
+    home page and a post to PDF after changing colors or adding a fixed control.
+
 ### Build notes
 
+- Large faint drawings are CSS masks over a color token, not background pictures
+  (`.gw-inner::before`). As a picture, the header grid counted as the largest paint of
+  every inner page: 3 seconds on a phone, against 0.9 as a mask. **[Finding]**
+- `npm run build` clears Gatsby's cache first. Without that, a CSS-only change left the
+  old styles inside pages that hadn't changed, and those pages then loaded a second
+  stylesheet and both fonts again. **[Finding]**
 - `background-attachment: fixed` with `background-clip: text` does not line up under
   transformed parents, so the flashlight uses a masked copy of the text instead.
   Copies are hidden from screen readers and have their ids removed. **[Finding]**
