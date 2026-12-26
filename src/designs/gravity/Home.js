@@ -15,6 +15,7 @@ import { useTheme } from './Theme';
 import { DIAGRAMS } from './diagrams';
 import { LinkArrow, SmartLink } from './links';
 import { Disc, Download, SocialIcon } from './icons';
+import { keepDots, keepHyphens } from './words';
 
 // The grid's ink, as red, green, blue and strength.
 // The grid's line color for each theme.
@@ -454,7 +455,7 @@ const GravityHome = () => {
                             <li key={p}>{p}</li>
                           ))}
                         </ul>
-                        <p className="gw-tech">{job.tech}</p>
+                        <p className="gw-tech">{keepDots(job.tech)}</p>
                         {job.caseStudy && (
                           <SmartLink className="gw-link gw-after" href={job.caseStudy.link}>
                             {job.caseStudy.text} <LinkArrow href={job.caseStudy.link} />
@@ -485,7 +486,7 @@ const GravityHome = () => {
                   </p>
                   <p className="gw-card-line">{p.line}</p>
                   {p.result && <p className="gw-card-result">{p.result}</p>}
-                  <p className="gw-tech">{p.tech}</p>
+                  <p className="gw-tech">{keepDots(p.tech)}</p>
                   <SmartLink className="gw-card-cta" href={p.link}>
                     <span className="gw-sr">{p.name}: </span>
                     {p.linkText} <LinkArrow href={p.link} />
@@ -505,7 +506,7 @@ const GravityHome = () => {
                 </div>
                 <div className="gw-list-body">
                   <p>{p.line}</p>
-                  <p className="gw-tech">{p.tech}</p>
+                  <p className="gw-tech">{keepDots(p.tech)}</p>
                   <ProjectLink project={p} />
                 </div>
               </div>
@@ -582,7 +583,7 @@ const GravityHome = () => {
             {data.writing.map(w => (
               <SmartLink key={w.title} className="gw-row" href={w.link}>
                 <span className="gw-row-text">
-                  <b>{w.title}</b>
+                  <b>{keepHyphens(w.title)}</b>
                   <span>
                     {w.when} · {w.blurb}
                   </span>

@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { Link } from 'gatsby';
 import kebabCase from 'lodash/kebabCase';
 import { ArrowRight } from '../icons';
+import { keepHyphens } from '../words';
 
 // Dates in front matter are plain days, so read them as UTC. In a US time zone they
 // would otherwise show the day before.
@@ -35,7 +36,7 @@ export const PostRow = ({ post }) => (
   <li className="gw-post">
     <Link className="gw-row" to={withSlash(post.slug)}>
       <div className="gw-row-text">
-        <h2>{post.title}</h2>
+        <h2>{keepHyphens(post.title)}</h2>
         <span>
           {formatDate(post.date)}
           {post.description ? ` · ${post.description}` : ''}

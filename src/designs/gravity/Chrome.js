@@ -65,7 +65,8 @@ Rail.propTypes = {
 
 /**
  * The day or night switch and the button that opens the jump dialog. Where they would
- * sit over the text (see gravity.css), they slide away while the visitor scrolls down and returns on the way up or on focus.
+ * sit over the text (see gravity.css), they slide away while the visitor scrolls down and
+ * return on the way up or on focus.
  */
 export const JumpButton = ({ onOpen, shortcut, theme, onTheme }) => {
   const [away, setAway] = useState(false);
@@ -88,7 +89,8 @@ export const JumpButton = ({ onOpen, shortcut, theme, onTheme }) => {
   }, []);
 
   return (
-    <div className={`gw-tools${away ? ' is-away' : ''}`}>
+    // A touch screen ignores lasting focus (see gravity.css), so focus brings them back here.
+    <div className={`gw-tools${away ? ' is-away' : ''}`} onFocus={() => setAway(false)}>
       <ThemeToggle theme={theme} onToggle={onTheme} />
       <button
         type="button"
