@@ -31,6 +31,8 @@ const buildItems = sections => [
     words: SECTION_WORDS[s.id] || '',
     start: true,
   })),
+  { ...RESUME, start: true },
+  { ...MAIL, start: true },
   ...data.writing.map(w => ({
     label: w.title,
     hint: 'Writing',
@@ -38,8 +40,6 @@ const buildItems = sections => [
     words: w.blurb,
     start: true,
   })),
-  { ...RESUME, start: true },
-  { ...MAIL, start: true },
   ...data.work.map(j => ({
     label: `${j.role}, ${j.org}`,
     hint: j.when,

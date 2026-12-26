@@ -4,24 +4,11 @@ import { ThemeToggle } from './Theme';
 import { Disc } from './icons';
 
 /**
- * The planet rail: one planet per section, on the left. Wide screens name every
- * section. Narrow windows with a mouse name the current section for a moment when it
- * changes, and any planet that is hovered or focused. Phones and touch tablets show
- * only the planets, because a name there would cover the text (see gravity.css).
+ * The planet rail: one planet per section, on the left. Every section is named wherever
+ * the name fits beside the text. Phones and touch tablets show only the planets, because
+ * a name there would cover the text (see gravity.css).
  */
 export const Rail = ({ sections, active, onJump }) => {
-  const [peek, setPeek] = useState(-1);
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return undefined;
-    }
-    setPeek(active);
-    const t = setTimeout(() => setPeek(-1), 1400);
-    return () => clearTimeout(t);
-  }, [active]);
-
   // Jumping to a section sends a small ship along the tab, from where you are to
   // where you're going, before the page scrolls there.
   const [flight, setFlight] = useState(null);
@@ -50,7 +37,7 @@ export const Rail = ({ sections, active, onJump }) => {
       {sections.map((s, k) => (
         <a
           key={s.id}
-          className={`gw-pl${k === active ? ' is-on' : ''}${k === peek ? ' is-peek' : ''}`}
+          className={`gw-pl${k === active ? ' is-on' : ''}`}
           href={`#${s.id}`}
           aria-label={s.label}
           aria-current={k === active ? 'true' : undefined}
@@ -154,7 +141,7 @@ export const CopyAddress = ({ address }) => {
   return (
     <>
       <button type="button" className="gw-btn gw-ghost" onClick={copy}>
-        Copy address
+        Copy email
       </button>
       <span className="gw-copied" role="status">
         {note === 'Copied' ? (

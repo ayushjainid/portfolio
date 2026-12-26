@@ -1,5 +1,5 @@
 ---
-title: 'Gating an LLM Feature on an Eval Suite'
+title: 'Gating an LLM feature on an eval suite'
 description: Treat evals like tests, and ship an LLM feature only when it passes
 date: 2026-12-17
 draft: false

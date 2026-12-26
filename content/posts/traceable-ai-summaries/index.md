@@ -1,5 +1,5 @@
 ---
-title: 'Making Every Number in an AI Summary Traceable'
+title: 'Making every number in an AI summary traceable'
 description: Let code compute the facts and make the model cite them by ID
 date: 2026-12-18
 draft: false
@@ -26,8 +26,18 @@ This is a simplified sketch of the pattern, not ICG's code:
 
 ```python
 facts = [
-    {"id": "f1", "metric": "impressions", "value": 1_204_000, "change_pct": 8.4},
-    {"id": "f2", "metric": "clicks", "value": 31_500, "change_pct": -2.1},
+    {
+        "id": "f1",
+        "metric": "impressions",
+        "value": 1_204_000,
+        "change_pct": 8.4,
+    },
+    {
+        "id": "f2",
+        "metric": "clicks",
+        "value": 31_500,
+        "change_pct": -2.1,
+    },
 ]
 
 summary_schema = {
@@ -39,7 +49,10 @@ summary_schema = {
                 "type": "object",
                 "properties": {
                     "text": {"type": "string"},
-                    "fact_ids": {"type": "array", "items": {"type": "string"}},
+                    "fact_ids": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                    },
                 },
                 "required": ["text", "fact_ids"],
             },

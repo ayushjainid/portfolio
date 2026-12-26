@@ -14,7 +14,7 @@ const data = {
       points: [
         'Scaled ICG from 0 to 500+ users and 2,000+ decks in under a year, saving 40,000+ hours.',
         'Built an event-driven deck pipeline that scans 50+ TB to compute 30+ metrics per deck.',
-        'Lead a ~10-person team and cut weekly open support tickets 90%, from 50 to 5.',
+        'Lead a ~10-person team and cut weekly open support tickets 90%, from\u00a050\u00a0to\u00a05.',
       ],
       tech: 'FastAPI · React · GPT-4o · PostgreSQL · BigQuery · ClickHouse · Airflow',
     },
@@ -56,7 +56,7 @@ const data = {
       where: 'Bengaluru, India',
       lead: 'Airline ticketing backends in C++.',
       points: [
-        'Built Air Canada’s C++ points-redemption backend for 10M+ travellers.',
+        'Built Air Canada’s C++ points-redemption backend for 10M+ travelers.',
         'Led the C++11 to C++14 migration of the ticketing backend.',
         'Delivered 20+ business-critical changes for 5+ airlines; High Flyer award, Q4 2019.',
       ],
@@ -77,7 +77,8 @@ const data = {
     },
   ],
   projects: [
-    // The first two are the featured cards. The rest are a list, strongest first.
+    // The first two are the featured cards, and `standout` ones get a full row each. The
+    // rest sit under "More projects" as short rows.
     {
       id: 'lares',
       name: 'Lares',
@@ -125,7 +126,7 @@ const data = {
       kind: 'IEEE paper',
       standout: true,
       year: '2020',
-      line: 'Faster R-CNN on a custom set of 1,200+ labelled images, ~81% mean accuracy, for early threat detection.',
+      line: 'Faster R-CNN on a custom set of 1,200+ labeled images, ~81% mean accuracy, for early threat detection.',
       tech: 'PyTorch · Faster R-CNN',
       link: 'https://ieeexplore.ieee.org/abstract/document/9155832',
       linkText: 'Paper',
@@ -149,22 +150,6 @@ const data = {
       tech: 'PyTorch · GANs',
       link: 'https://github.com/ayushjainid/Text_To_Image_Synthesis_Using_DCGAN',
       linkText: 'GitHub',
-    },
-    {
-      id: 'airfare-predictor',
-      name: 'Airfare predictor',
-      kind: 'Amadeus',
-      year: '2021',
-      line: 'Predicted the cheapest day to book across 8.82M itineraries, ~88% accuracy with a random forest.',
-      tech: 'Python · ML',
-    },
-    {
-      id: 'ocr-web-service',
-      name: 'OCR web service',
-      kind: 'Side project',
-      year: '2022',
-      line: 'A REST OCR service with FastAPI and PyTesseract, deployed on Azure with CI/CD and integration tests.',
-      tech: 'FastAPI · Azure',
     },
   ],
   education: [

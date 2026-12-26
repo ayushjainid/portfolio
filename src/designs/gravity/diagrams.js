@@ -102,7 +102,7 @@ const Lares = () => {
         Passkey
       </text>
       <Arrow x1="248" x2="262" y="72" />
-      <rect className="gw-dg-box" x="268" y="57" width="50" height="30" rx="8" />
+      <rect className="gw-dg-box" x="266" y="57" width="54" height="30" rx="8" />
       <text x="293" y="76" textAnchor="middle">
         Action
       </text>
