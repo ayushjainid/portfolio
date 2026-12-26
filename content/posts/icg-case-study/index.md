@@ -13,7 +13,7 @@ ICG (Insights Collateral Generator) is a GenAI product I lead engineering on at 
 
 ## Results
 
-- **0 → 500+ users** and **2,000+ decks** in under a year
+- **0 → 500+ total users** and **2,000+ decks** in under a year
 - **40,000+ hours saved**
 - **8x faster** deck generation
 
@@ -49,4 +49,4 @@ I designed ICG's next, **agentic** architecture and shipped its slide preview an
 
 ## Adoption
 
-Building the product was half the job. With Marketing, I built an adoption dashboard that other teams now reuse, and active users grew **5x (50 → 250+)**.
+Building the product was half the job. With Marketing, I built an adoption dashboard that other teams now reuse, and active users grew **5x (50 → 250+)**, out of 500+ users in total.

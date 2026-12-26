@@ -151,22 +151,6 @@ const data = {
       link: 'https://github.com/ayushjainid/Text_To_Image_Synthesis_Using_DCGAN',
       linkText: 'GitHub',
     },
-    {
-      id: 'airfare-predictor',
-      name: 'Airfare predictor',
-      kind: 'Amadeus',
-      year: '2021',
-      line: 'Predicted the cheapest day to book across 8.82M itineraries, ~88% accuracy with a random forest.',
-      tech: 'Python · ML',
-    },
-    {
-      id: 'ocr-web-service',
-      name: 'OCR web service',
-      kind: 'Side project',
-      year: '2022',
-      line: 'A REST OCR service with FastAPI and PyTesseract, deployed on Azure with CI/CD and integration tests.',
-      tech: 'FastAPI · Azure',
-    },
   ],
   education: [
     {

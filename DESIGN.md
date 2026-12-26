@@ -177,6 +177,7 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
 6. **Work entries: year ranges, company logos, at most 3 points of 20 words or fewer
    each. [AJ]**
 7. **Socials have logos; no Instagram; no phone number anywhere on the site. [AJ]**
+   The resume PDF is the exception: its phone number stays. **[AJ]**
 8. **Don't show AJ's name twice in the same view. [AJ]**
    The footer line "Simulated by Ayush" is the exception: it stays on every page. **[AJ]**
 9. **Every page uses this design.** Case studies, posts, tags, 404 and Past designs
@@ -299,12 +300,14 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
     neighbours looked nearly the same instead of clearly different.
 29. **Projects have three weights. [Finding]** Two cards, then full rows for papers and
     awards (`standout` in `data.js`), then short, quiet rows under "More projects". A new
-    project starts in the last group unless it has outside proof.
+    project starts in the last group unless it has outside proof. Airfare
+    predictor and OCR web service came off, since they had nothing to open. **[AJ]**
 30. **Results come first in a case study**, right after the introduction, because many
     readers see one screen. **[Finding]**
 31. **One name for one thing. [Finding]** Titles use sentence case, a post has the same
     title everywhere, spelling is American, and a Walmart tool or metric that an outsider
-    can't know is described in place of its name.
+    can't know is described in place of its name. ICG's 500+ is total
+    users and 250+ is active users, so say which wherever both appear. **[AJ]**
 32. **Pages print. [Finding]** Browsers leave out the page background, so night mode's pale
     text came out nearly invisible on paper and in saved PDFs. The print styles at the end
     of `gravity.css` use ink on white and hide the grid, side tab and buttons. Print the
