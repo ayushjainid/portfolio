@@ -106,6 +106,23 @@ const JumpDialog = ({ open, onClose, onJump, sections }) => {
     }
   }, [open]);
 
+  // On a phone the keyboard slides over the page without making it shorter, so the last
+  // results sat behind it. The dialog fits the part that is still visible.
+  useEffect(() => {
+    const view = window.visualViewport;
+    const dlg = ref.current;
+    if (!open || !view || !dlg) {
+      return undefined;
+    }
+    const fit = () => dlg.style.setProperty('--view', `${Math.round(view.height * view.scale)}px`);
+    fit();
+    view.addEventListener('resize', fit);
+    return () => {
+      view.removeEventListener('resize', fit);
+      dlg.style.removeProperty('--view');
+    };
+  }, [open]);
+
   // Keep the selected row in view while the arrow keys move it.
   useEffect(() => {
     const row = open && listRef.current && listRef.current.children[index];

@@ -45,7 +45,7 @@ const Footer = ({ now }) => {
         {orbit && (
           <span className="gw-orbit" aria-hidden="true">
             {' · '}
-            {orbit}
+            <span className="gw-keep">{orbit}</span>
           </span>
         )}
       </span>

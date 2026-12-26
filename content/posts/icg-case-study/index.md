@@ -45,8 +45,8 @@ I designed ICG's next, **agentic** architecture and shipped its slide preview an
 
 - **Catching stuck decks:** with ~1,200 decks a quarter, a stuck deck needs to be noticed quickly. I built Prometheus alerting on Grafana dashboards that catches them within 5 minutes.
 - **Data migration:** I migrated 140+ metrics and 6 full-funnel pipelines (search impressions, visits and gross merchandise value) to Walmart's unified customer ID.
-- **Support load:** I redesigned ticket intake and triage, which cut weekly open support tickets 90% (50 → 5). I also pushed test coverage above 85% using an org-wide AI skill that checks coverage, security and deploy rules before each pull request.
+- **Support load:** I redesigned ticket intake and triage, which cut weekly open support tickets 90% (50&nbsp;→&nbsp;5). I also pushed test coverage above 85% using an org-wide AI skill that checks coverage, security and deploy rules before each pull request.
 
 ## Adoption
 
-Building the product was half the job. With Marketing, I built an adoption dashboard that other teams now reuse, and active users grew **5x (50 → 250+)**, out of 500+ users in total.
+Building the product was half the job. With Marketing, I built an adoption dashboard that other teams now reuse, and active users grew **5x (50&nbsp;→&nbsp;250+)**, out of 500+ users in total.

@@ -207,6 +207,12 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
     phone fallback: a tap starts what hover starts (photo scan), what follows the
     cursor sits beside the tap instead (portal ship), and the flashlight beam is
     mouse only. Test at 390px with touch in night and day mode. **[AJ]**
+    After a tap, a phone keeps the button hovered and focused until the next tap
+    somewhere else. **[Finding]** So hover styles sit inside `@media (hover: hover)`, and
+    nothing on touch waits for hover or focus to end: the top-right buttons used to stay
+    over the text after one tap on day mode or after closing Jump to. Test the state after
+    a tap, not only the tap. Keyboard hints such as Ctrl K never show on touch, also not on
+    a phone on its side.
 16. **Keyboard works everywhere**: the selected row in Jump to stays in view, focus
     rings show, and an empty search is announced to screen readers. **[Finding]**
 17. **Respect the visitor's settings**: the custom pointer steps aside for high
@@ -312,6 +318,14 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
     text came out nearly invisible on paper and in saved PDFs. The print styles at the end
     of `gravity.css` use ink on white and hide the grid, side tab and buttons. Print the
     home page and a post to PDF after changing colors or adding a fixed control.
+
+33. **The on-screen keyboard counts as part of the screen. [Finding]** It covers a phone's
+    page without making it shorter, so `100vh` still includes the part behind it. Anything
+    with a text field sizes itself from `window.visualViewport` (`--view` in
+    `JumpDialog.js`), so the last row can be reached while the keyboard is open.
+34. **Lines break between ideas on a phone. [Finding]** No line starts with a separator dot,
+    and a hyphenated word in a title or a range such as "50 → 250+" stays whole. Use
+    `words.js` in the page and `&nbsp;` in a post.
 
 ### Build notes
 

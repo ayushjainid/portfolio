@@ -4,6 +4,7 @@ import { Link, navigate } from 'gatsby';
 import { Helmet } from 'react-helmet';
 import Shell from '../Shell';
 import { ArrowRight } from '../icons';
+import { keepHyphens } from '../words';
 import { formatDate, TagLinks, withSlash } from './parts';
 
 // Links between posts are plain HTML from Markdown. Open them without a reload, and
@@ -44,7 +45,7 @@ const Post = ({ data, pageContext }) => {
       </Helmet>
       <article>
         <header className="gw-page-head">
-          <h1>{title}</h1>
+          <h1>{keepHyphens(title)}</h1>
           <p className="gw-muted">
             <time dateTime={date.slice(0, 10)}>{formatDate(date)}</time>
           </p>
@@ -63,7 +64,7 @@ const Post = ({ data, pageContext }) => {
           <Link className="gw-row" to={withSlash(next.slug)}>
             <span className="gw-row-text">
               <span>Next post</span>
-              <b>{next.title}</b>
+              <b>{keepHyphens(next.title)}</b>
             </span>
             <ArrowRight className="gw-arrow" />
           </Link>
