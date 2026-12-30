@@ -394,12 +394,12 @@ const GravityHome = () => {
             <div className="gw-photo gw-fade" ref={photoRef}>
               <div className="gw-photo-img">
                 <StaticImage
-                  src="../../images/me.jpg"
-                  alt="Ayush Jain smiling by a river"
+                  src="../../images/portrait.jpg"
+                  alt="Ayush Jain smiling, in a navy blazer and a light blue shirt"
                   width={260}
-                  quality={72}
+                  quality={80}
                   aspectRatio={4 / 5}
-                  transformOptions={{ cropFocus: 'north' }}
+                  outputPixelDensities={[0.5, 1, 2, 3]}
                   placeholder="blurred"
                   loading="eager"
                 />
