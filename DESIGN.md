@@ -327,6 +327,13 @@ Choices AJ hasn't answered yet (the critique's D1 to D9) are not rules.
     and a hyphenated word in a title or a range such as "50 → 250+" stays whole. Use
     `words.js` in the page and `&nbsp;` in a post.
 
+35. **The portrait stays sharp at 3x. [Finding]** iPhones draw three pixels for each CSS
+    pixel, so the 260px photo needs a 780px copy (`outputPixelDensities` up to 3 in
+    `Home.js`); without it Gatsby stops at 520px. Crop the file itself to 4:5 with the eyes
+    about a third of the way down and the face centered, strip its metadata, and describe
+    the new picture in its alt text. A new portrait also means a new Gravity well thumbnail
+    for Past designs, under a new file name. The Classic design keeps the photo it had.
+
 ### Build notes
 
 - Large faint drawings are CSS masks over a color token, not background pictures
