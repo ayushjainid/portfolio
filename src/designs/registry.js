@@ -17,7 +17,7 @@ const designs = [
     name: 'Gravity well',
     year: 2026,
     description: 'Vertical space-time portfolio with a planet rail and a cursor-reactive grid.',
-    preview: '/previews/gravity.webp',
+    preview: '/previews/gravity-portrait.webp',
   },
   {
     id: 'classic',
